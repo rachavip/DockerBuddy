@@ -121,9 +121,9 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from flask import Flask,request,jsonify,send_from_directory
 BASE=Path(__file__).parent
-APP_VERSION='1.5'
+APP_VERSION='1.6'
 VERSION_DATE='2026-12-13'
-VERSION_NOTES='\n'.join(['项目列表新增「端口」列，蓝色玻璃按钮，点一下直接打开项目页面','行内新增「启动 / 停止」，一键启停单个项目（未部署的不显示）','表头「项目」「端口」可点击排序，再点一次切升降序','界面文案精简，说明收进鼠标悬停提示，不占版面','升级命令默认走代理（直连拉不动），可切「代理优先 / 只直连」'])
+VERSION_NOTES='\n'.join(['内置 25 张代理软件图标，容器部署开箱就有全套 logo；换图标改为双击防误触','识别 NAS Docker 全局代理：已开时升级命令不带多余代理前缀，并给出提醒','项目列表新增「端口」列，蓝色玻璃按钮，点一下直接打开项目页面','行内新增「启动 / 停止」，一键启停单个项目（未部署的不显示）','表头「项目」「端口」可点击排序，再点一次切升降序','界面文案精简，说明收进鼠标悬停提示，不占版面','升级命令默认走代理（直连拉不动），可切「代理优先 / 只直连」'])
 REPO_URL='https://github.com/rachavip/DockerBuddy'
 UPDATE_URLS=['https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION','https://mirror.ghproxy.com/https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION','https://gh-proxy.com/https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION']
 DATA_DIR=Path(os.environ.get('DATA_DIR')or str(BASE))

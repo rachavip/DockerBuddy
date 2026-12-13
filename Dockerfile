@@ -19,6 +19,8 @@ RUN set -eux; \
     docker --version && docker compose version && docker buildx version
 
 COPY app.py index.html banner.jpg favicon.png logo.png header-logo.png ./
+# 内置代理软件 logo：开箱带全套图标（用户上传的自定义图存 /app/data/logos，持久化）
+COPY logos/ /app/logos/
 
 # 配置与图标放 /app/data，compose 里挂出来持久化
 ENV TZ=Asia/Shanghai \

@@ -1,0 +1,7 @@
+# 含 NAS 账号密码与代理认证，绝不入库
+config.json
+
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

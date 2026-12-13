@@ -1,26 +1,27 @@
 services:
   dockerbuddy:
-    build: .
-    image: dockerbuddy:latest
+    # 镜像由 GitHub Actions 自动构建推到 GHCR，NAS 上直接拉现成镜像，无需本机构建。
+    # ghcr.nju.edu.cn 是南京大学的 GHCR 加速镜像站（国内直连 ghcr.io 常常很慢）
+    image: ghcr.nju.edu.cn/rachavip/dockerbuddy:latest
     container_name: dockerbuddy
     restart: unless-stopped
     ports:
-      - "8760:8760"                 # 冲突就改左边端口，例 "18760:8760"
+      - "8760:8760"                 # 端口冲突就改左边，例 "18760:8760"
     environment:
       NDM_HOST: "0.0.0.0"
       NDM_PORT: "8760"
-      # 必须和下面 ② 的路径完全一致（页面里的「Docker 目录」会自动填成这个值）
+      # 必须和下面 ② 的路径完全一致（页面的「Docker 目录」会自动填成这个值）
       DOCKER_ROOT: "/opt/docker"
     volumes:
-      # ① 管理宿主机 Docker 必需（DockerBuddy 靠它读容器 / 执行升级）
+      # ① 管理宿主机 Docker 必需
       - /var/run/docker.sock:/var/run/docker.sock
 
-      # ② 你的 Compose 项目根目录 —— 【改这里，下面 environment 的 DOCKER_ROOT 同步改】
+      # ② 你的 Compose 项目根目录 —— 【改这里，同时改上面 environment 的 DOCKER_ROOT】
       #    群晖 DSM      /volume1/docker
       #    unRAID        /mnt/user/docker
       #    威联通 QTS    /share/Container
       #    通用 Linux    /opt/docker
       - /opt/docker:/opt/docker
 
-      # ③ 程序目录（config.json 设置、logos 图标都在这里持久化，别删）
-      - ./:/app
+      # ③ 设置与图标持久化（config.json、logos/ 都存这里，别删）
+      - ./data:/app/data

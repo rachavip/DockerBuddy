@@ -124,8 +124,10 @@ VERSION_DATE='2026-12-13'
 VERSION_NOTES='\n'.join(['镜像版本检测：检测容器镜像新版本，自动勾选生成批量升级命令','Docker项目与升级 · 代理与加速 · 连接设置','代码混淆发布 + 自定义许可（防照搬）'])
 REPO_URL='https://github.com/rachavip/DockerBuddy'
 UPDATE_URLS=['https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION','https://mirror.ghproxy.com/https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION','https://gh-proxy.com/https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION']
-CFG_FILE=BASE/'config.json'
-LOGO_DIR=BASE/'logos'
+DATA_DIR=Path(os.environ.get('DATA_DIR')or str(BASE))
+DATA_DIR.mkdir(parents=_A,exist_ok=_A)
+CFG_FILE=DATA_DIR/'config.json'
+LOGO_DIR=DATA_DIR/'logos'
 app=Flask(__name__,static_folder=_b)
 DEFAULT_DOCKER_ROOT=os.environ.get('DOCKER_ROOT','/opt/docker')
 DEFAULT_CFG={_g:{_d:'','ip':'',_F:22,_e:'',_c:''},_n:DEFAULT_DOCKER_ROOT,_Z:{_G:_K,_d:'',_F:'12338',_e:'',_c:'',_j:'',_k:[],_s:[],_o:{}},'ui':{'orphans':_C,'prune':_C,'mode':'multi','net':_AD},_x:'auto'}

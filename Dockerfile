@@ -18,8 +18,13 @@ RUN set -eux; \
     rm -f /tmp/docker.tgz; \
     docker --version && docker compose version && docker buildx version
 
+COPY app.py index.html banner.jpg favicon.png logo.png header-logo.png ./
+
+# 配置与图标放 /app/data，compose 里挂出来持久化
 ENV NDM_HOST=0.0.0.0 \
-    NDM_PORT=8760
+    NDM_PORT=8760 \
+    DATA_DIR=/app/data
+RUN mkdir -p /app/data
 
 EXPOSE 8760
 CMD ["python3", "app.py"]

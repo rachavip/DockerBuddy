@@ -1,0 +1,25 @@
+# DockerBuddy 容器版：CLI + compose + buildx 插件齐全，挂载宿主机 docker.sock 即可管理 NAS 上的 Docker
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# docker 静态 CLI + compose / buildx 插件（版本检测用到 buildx imagetools）
+RUN set -eux; \
+    apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*; \
+    curl -fsSL https://download.docker.com/linux/static/stable/x86_64/docker-27.3.1.tgz -o /tmp/docker.tgz; \
+    tar xzf /tmp/docker.tgz --strip-components=1 -C /usr/local/bin docker/docker; \
+    mkdir -p /usr/local/lib/docker/cli-plugins; \
+    curl -fsSL https://github.com/docker/compose/releases/download/v2.31.0/docker-compose-linux-x86_64 -o /usr/local/lib/docker/cli-plugins/docker-compose; \
+    curl -fsSL https://github.com/docker/buildx/releases/download/v0.17.1/buildx-v0.17.1.linux-amd64 -o /usr/local/lib/docker/cli-plugins/docker-buildx; \
+    chmod +x /usr/local/lib/docker/cli-plugins/*; \
+    rm -f /tmp/docker.tgz; \
+    docker --version && docker compose version && docker buildx version
+
+ENV NDM_HOST=0.0.0.0 \
+    NDM_PORT=8760
+
+EXPOSE 8760
+CMD ["python3", "app.py"]

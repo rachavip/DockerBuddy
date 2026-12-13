@@ -2,8 +2,8 @@
 # │  DockerBuddy  docker-compose.yml                                 │
 # │                                                                  │
 # │  【部署前只需改两个地方】                                          │
-# │   1. 下面的 DOCKER_ROOT        → 你的 Compose 项目根目录           │
-# │   2. volumes 里 ② 的挂载行      → 改成和 DOCKER_ROOT 完全相同        │
+# │   1. environment 里的 DOCKER_ROOT  → 你的 Compose 项目根目录        │
+# │   2. volumes 里第 ② 项的挂载行      → 改成和 DOCKER_ROOT 完全相同    │
 # │      （左右两边一致，例：/vol1/1000/apps:/vol1/1000/apps）          │
 # │                                                                  │
 # │  常见 NAS 的默认位置（仅供参考，不一定和你的机器一样）：             │
@@ -21,20 +21,22 @@ services:
     # 国内直连 ghcr.io 较慢或不通时，改用下面的加速镜像站（取消注释、注释掉上面那行）
     # image: ghcr.nju.edu.cn/rachavip/dockerbuddy:latest
     container_name: dockerbuddy
-    restart: unless-stopped
     ports:
-      - "8760:8760"                 # 端口冲突就改左边，例 "18760:8760"
+      # 冒号前面：对外访问端口，浏览器访问 http://NAS的IP:8760 用的就是它，想换端口只改这里
+      # 冒号后面：容器内固定端口，别动
+      - "8760:8760"
     environment:
-      NDM_HOST: "0.0.0.0"
-      NDM_PORT: "8760"
-      # 【改这里 · 1/2】你的 Compose 项目根目录
+      # 【改这里】你的 Compose 项目根目录，必须和下面第 ② 项的挂载路径完全相同
       DOCKER_ROOT: "/opt/docker"
     volumes:
-      # 管理宿主机 Docker 必需
+      # ① 管理宿主机 Docker 必需，别动
       - /var/run/docker.sock:/var/run/docker.sock
 
-      # 【改这里 · 2/2】改成和上面 DOCKER_ROOT 完全相同的路径，左右两边一致
+      # ② 【改这里】你的 Compose 项目根目录，左右两边必须相同
+      #    例：- /vol1/1000/apps:/vol1/1000/apps
       - /opt/docker:/opt/docker
 
-      # 设置与图标持久化（config.json、logos 都在这里，别删）
+      # ③ 设置与图标持久化（config.json、logos 都在这里，别删）
       - ./data:/app/data
+    restart: unless-stopped
+    # ↑ 开机自启、容器挂了自动拉起，别动

@@ -5,16 +5,17 @@ services:
     container_name: dockerbuddy
     restart: unless-stopped
     ports:
-      - "8760:8760"
+      - "8760:8760"              # 左侧可改为你想要的端口
     environment:
       - NDM_HOST=0.0.0.0
       - NDM_PORT=8760
+      - DOCKER_ROOT=${DOCKER_ROOT}   # 与下面的挂载路径保持一致
     volumes:
       # 管理宿主机 Docker 必备
       - /var/run/docker.sock:/var/run/docker.sock
-      # 你的 Compose 项目根目录：把 .env.example 复制为 .env，改 DOCKER_ROOT 为你的实际路径
-      # 容器内外的路径必须一致，DockerBuddy 才能直接操作你的项目
-      - ${DOCKER_ROOT:?请先复制 .env.example 为 .env 并设置 DOCKER_ROOT}:${DOCKER_ROOT:?请先复制 .env.example 为 .env 并设置 DOCKER_ROOT}
-      # 代码目录整体挂载：git pull 更新后 docker compose restart 即生效
-      # config.json（你的设置）和 logos/（自定义图标）都持久化在本目录
+      # 你的 Compose 项目根目录（宿主机路径 = 容器内路径，靠 .env 的 DOCKER_ROOT 传入）
+      # 例：群晖 /volume1/docker、unRAID /mnt/user/docker、通用 Linux /opt/docker
+      - ${DOCKER_ROOT}:${DOCKER_ROOT}
+      # 代码目录整体挂载：git pull 后 docker compose up -d 即生效；
+      # 你的设置 config.json 和自定义图标 logos/ 都持久化在这个目录里
       - ./:/app

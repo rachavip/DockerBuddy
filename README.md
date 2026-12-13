@@ -52,9 +52,21 @@ docker compose up -d --build
 
 打开 `http://<NAS IP>:8760/` 即可使用。
 
-> - `.env` 里的 `DOCKER_ROOT` 填你 NAS 上存放 Compose 项目的目录，容器会把这个目录原样挂载进去（内外路径一致），升级命令才能直接执行；
-> - 你的设置保存在项目目录的 `config.json`，自定义图标在 `logos/`，升级版本后 `git pull && docker compose up -d` 即可，配置不会丢；
-> - 需要挂载 `/var/run/docker.sock`，容器借此管理宿主机 Docker，请自行评估信任后再部署。
+> **`DOCKER_ROOT` 该填什么？** 填你 NAS 上存放 Compose 项目的目录（宿主机路径），容器会原样挂载进去，内外路径一致，升级命令才能直接执行。常见 NAS 的默认位置：
+>
+> | NAS | 路径 |
+> | --- | --- |
+> | 飞牛 fnOS | `/vol1/1000/docker`（存储池 1；存储池 2 为 `/vol2/1000/docker`） |
+> | 群晖 DSM | `/volume1/docker` |
+> | 威联通 QTS | `/share/Container` |
+> | unRAID | `/mnt/user/docker` |
+> | 通用 Linux | `/opt/docker` |
+>
+> `docker-compose.yml` 里有两处要改成同一个路径：`environment` 的 `DOCKER_ROOT` 和 `volumes` 的挂载行。
+>
+> - 你的设置保存在 `data/config.json`，自定义图标在 `data/logos/`，升级版本后 `git pull && docker compose up -d` 即可，配置不会丢；
+> - 需要挂载 `/var/run/docker.sock`，容器借此管理宿主机 Docker，请自行评估信任后再部署；
+> - 镜像由 GitHub Actions 自动构建推送到 `ghcr.io/rachavip/dockerbuddy:latest`，国内拉不动时可在 compose 里换成注释中的加速源。
 
 ### 方式二：直接运行（无 Docker）
 

@@ -18,6 +18,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
 
       # ② 你的 Compose 项目根目录 —— 【改这里，同时改上面 environment 的 DOCKER_ROOT】
+      #    飞牛 fnOS     /vol1/1000/docker   （存储池1：/vol1/1000；存储池2 用 /vol2/1000）
       #    群晖 DSM      /volume1/docker
       #    unRAID        /mnt/user/docker
       #    威联通 QTS    /share/Container

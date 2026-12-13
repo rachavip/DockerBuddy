@@ -118,9 +118,9 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from flask import Flask,request,jsonify,send_from_directory
 BASE=Path(__file__).parent
-APP_VERSION='1.1'
+APP_VERSION='1.2'
 VERSION_DATE='2026-12-13'
-VERSION_NOTES='\n'.join(['升级命令默认走代理（直连拉不动，代理才通），可切「代理优先/只直连」','支持 Docker Compose 部署，镜像自动发布到 GHCR','镜像版本检测 · Docker项目与升级 · 代理与加速 · 连接设置'])
+VERSION_NOTES='\n'.join(['所有命令参数都加了中文说明，不懂英文也能看懂每项的作用','升级命令默认走代理（直连拉不动），可切「代理优先 / 只直连」','支持 Docker Compose 部署，镜像自动发布到 GHCR'])
 REPO_URL='https://github.com/rachavip/DockerBuddy'
 UPDATE_URLS=['https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION','https://mirror.ghproxy.com/https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION','https://gh-proxy.com/https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION']
 DATA_DIR=Path(os.environ.get('DATA_DIR')or str(BASE))

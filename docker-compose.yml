@@ -12,7 +12,9 @@ services:
     volumes:
       # 管理宿主机 Docker 必备
       - /var/run/docker.sock:/var/run/docker.sock
-      # 你的 Compose 项目根目录，路径保持一致，容器内才能直接操作项目
-      - /vol1/1000/docker:/vol1/1000/docker
-      # 代码目录整体挂载：git pull 更新后 restart 即生效，config.json / logos/ 也持久化在这里
+      # 你的 Compose 项目根目录：把 .env.example 复制为 .env，改 DOCKER_ROOT 为你的实际路径
+      # 容器内外的路径必须一致，DockerBuddy 才能直接操作你的项目
+      - ${DOCKER_ROOT:?请先复制 .env.example 为 .env 并设置 DOCKER_ROOT}:${DOCKER_ROOT:?请先复制 .env.example 为 .env 并设置 DOCKER_ROOT}
+      # 代码目录整体挂载：git pull 更新后 docker compose restart 即生效
+      # config.json（你的设置）和 logos/（自定义图标）都持久化在本目录
       - ./:/app

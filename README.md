@@ -41,6 +41,23 @@ pip install flask paramiko
 
 ## 快速开始
 
+### 方式一：Docker Compose 部署（推荐，NAS 上用这个）
+
+```bash
+git clone https://github.com/rachavip/DockerBuddy.git
+cd DockerBuddy
+cp .env.example .env            # 然后编辑 .env，把 DOCKER_ROOT 改成你的 Compose 项目根目录
+docker compose up -d --build
+```
+
+打开 `http://<NAS IP>:8760/` 即可使用。
+
+> - `.env` 里的 `DOCKER_ROOT` 填你 NAS 上存放 Compose 项目的目录，容器会把这个目录原样挂载进去（内外路径一致），升级命令才能直接执行；
+> - 你的设置保存在项目目录的 `config.json`，自定义图标在 `logos/`，升级版本后 `git pull && docker compose up -d` 即可，配置不会丢；
+> - 需要挂载 `/var/run/docker.sock`，容器借此管理宿主机 Docker，请自行评估信任后再部署。
+
+### 方式二：直接运行（无 Docker）
+
 ```bash
 python app.py                  # 本机模式，监听 127.0.0.1:8760
 NDM_HOST=0.0.0.0 python app.py # 部署模式，监听 0.0.0.0:8760（局域网可访问）

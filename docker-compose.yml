@@ -1,8 +1,24 @@
+# ┌──────────────────────────────────────────────────────────────────┐
+# │  DockerBuddy  docker-compose.yml                                 │
+# │                                                                  │
+# │  【部署前只需改两个地方】                                          │
+# │   1. 下面的 DOCKER_ROOT        → 你的 Compose 项目根目录           │
+# │   2. volumes 里 ② 的挂载行      → 改成和 DOCKER_ROOT 完全相同        │
+# │      （左右两边一致，例：/vol1/1000/apps:/vol1/1000/apps）          │
+# │                                                                  │
+# │  常见 NAS 的默认位置（仅供参考，不一定和你的机器一样）：             │
+# │    飞牛 fnOS    /vol1/1000/docker  （也可能是 /vol1/1000/apps 等）  │
+# │    群晖 DSM     /volume1/docker                                  │
+# │    威联通 QTS   /share/Container                                  │
+# │    unRAID      /mnt/user/docker                                  │
+# │    通用 Linux   /opt/docker                                       │
+# └──────────────────────────────────────────────────────────────────┘
+
 services:
   dockerbuddy:
-    # 镜像由 GitHub Actions 自动构建推送到 GHCR，NAS 上直接拉现成镜像，无需本机构建
+    # 镜像由 GitHub Actions 自动构建推送到 GHCR，直接拉现成镜像，无需本机构建
     image: ghcr.io/rachavip/dockerbuddy:latest
-    # 国内直连 ghcr.io 较慢/不通时，可改用下面的加速镜像站（取消注释并注释掉上面那行）
+    # 国内直连 ghcr.io 较慢或不通时，改用下面的加速镜像站（取消注释、注释掉上面那行）
     # image: ghcr.nju.edu.cn/rachavip/dockerbuddy:latest
     container_name: dockerbuddy
     restart: unless-stopped
@@ -11,19 +27,14 @@ services:
     environment:
       NDM_HOST: "0.0.0.0"
       NDM_PORT: "8760"
-      # 必须和下面 ② 的路径完全一致（页面的「Docker 目录」会自动填成这个值）
+      # 【改这里 · 1/2】你的 Compose 项目根目录
       DOCKER_ROOT: "/opt/docker"
     volumes:
-      # ① 管理宿主机 Docker 必需
+      # 管理宿主机 Docker 必需
       - /var/run/docker.sock:/var/run/docker.sock
 
-      # ② 你的 Compose 项目根目录 —— 【改这里，同时改上面 environment 的 DOCKER_ROOT】
-      #    飞牛 fnOS     /vol1/1000/docker   （存储池1：/vol1/1000；存储池2 用 /vol2/1000）
-      #    群晖 DSM      /volume1/docker
-      #    unRAID        /mnt/user/docker
-      #    威联通 QTS    /share/Container
-      #    通用 Linux    /opt/docker
+      # 【改这里 · 2/2】改成和上面 DOCKER_ROOT 完全相同的路径，左右两边一致
       - /opt/docker:/opt/docker
 
-      # ③ 设置与图标持久化（config.json、logos/ 都存这里，别删）
+      # 设置与图标持久化（config.json、logos 都在这里，别删）
       - ./data:/app/data

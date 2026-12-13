@@ -1,8 +1,9 @@
 services:
   dockerbuddy:
-    # 镜像由 GitHub Actions 自动构建推到 GHCR，NAS 上直接拉现成镜像，无需本机构建。
-    # ghcr.nju.edu.cn 是南京大学的 GHCR 加速镜像站（国内直连 ghcr.io 常常很慢）
-    image: ghcr.nju.edu.cn/rachavip/dockerbuddy:latest
+    # 镜像由 GitHub Actions 自动构建推送到 GHCR，NAS 上直接拉现成镜像，无需本机构建
+    image: ghcr.io/rachavip/dockerbuddy:latest
+    # 国内直连 ghcr.io 较慢/不通时，可改用下面的加速镜像站（取消注释并注释掉上面那行）
+    # image: ghcr.nju.edu.cn/rachavip/dockerbuddy:latest
     container_name: dockerbuddy
     restart: unless-stopped
     ports:

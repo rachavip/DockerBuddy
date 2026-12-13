@@ -8,7 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # docker 静态 CLI + compose / buildx 插件（版本检测用到 buildx imagetools）
 RUN set -eux; \
-    apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*; \
+    apt-get update && apt-get install -y --no-install-recommends curl ca-certificates tzdata && rm -rf /var/lib/apt/lists/*; \
     curl -fsSL https://download.docker.com/linux/static/stable/x86_64/docker-27.3.1.tgz -o /tmp/docker.tgz; \
     tar xzf /tmp/docker.tgz --strip-components=1 -C /usr/local/bin docker/docker; \
     mkdir -p /usr/local/lib/docker/cli-plugins; \
@@ -21,10 +21,12 @@ RUN set -eux; \
 COPY app.py index.html banner.jpg favicon.png logo.png header-logo.png ./
 
 # 配置与图标放 /app/data，compose 里挂出来持久化
-ENV NDM_HOST=0.0.0.0 \
+ENV TZ=Asia/Shanghai \
+    NDM_HOST=0.0.0.0 \
     NDM_PORT=8760 \
     DATA_DIR=/app/data
-RUN mkdir -p /app/data
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone; \
+    mkdir -p /app/data
 
 EXPOSE 8760
 CMD ["python3", "app.py"]

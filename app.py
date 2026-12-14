@@ -1,39 +1,38 @@
 #!/usr/bin/env python3
 '\nDockerBuddy —— NAS Docker 管理助手\n\n两种运行方式，代码自动判别：\n  1. 部署在 NAS 上（推荐）：backend = local，直接本机执行 docker，无需账号密码\n  2. 跑在 Windows 本机：backend = ssh，通过 SSH 登录 NAS 执行\n\n启动：\n  python app.py                         # 本机模式，监听 127.0.0.1:8760\n  NDM_HOST=0.0.0.0 python app.py        # 局域网/部署模式\n'
-_B1='%{http_code}'
-_B0='/dev/null'
-_A_='%s://%s%s:%d'
-_Az='--socks5-hostname'
-_Ay='https://registry-1.docker.io/v2/'
-_Ax='https://ghcr.io/v2/'
-_Aw='只提供本地代理端口，节点/订阅需自己准备'
-_Av='https://github.com/bepass-org/oblivion-desktop'
-_Au='https://github.com/Juwan-Hwang/Zephyr'
-_At='要密码就配 authentication（用户名:密码），并用 skip-auth-prefixes 放过本机 127.0.0.1/8'
-_As='https://github.com/alonedan/Bettbox'
-_Ar='shadowquic'
-_Aq='https://github.com/enfein/mieru'
-_Ap='https://github.com/klzgrad/naiveproxy'
-_Ao='hysteria2'
-_An='clashmeta'
-_Am='顶部菜单「程序(Program)」→「允许其他设备连接」'
-_Al='SwitchyOmega 是浏览器插件，只影响浏览器自身，系统其他程序用不到'
-_Ak='Watt Toolkit（Steam++）只加速特定游戏/商店流量，不是通用代理'
-_Aj='网易 UU 加速器是游戏加速专线，不提供标准 HTTP/SOCKS 代理端口'
-_Ai='迅游加速器是游戏加速专线，不提供标准 HTTP/SOCKS 代理端口'
-_Ah='Private Internet Access 客户端走虚拟网卡，不开放标准代理端口'
-_Ag='rootExists'
-_Af='docker.io'
-_Ae='cat %s 2>/dev/null'
-_Ad="sudo -S -p '' bash -c %s"
-_Ac='reachable'
-_Ab='socks'
-_Aa='gluetun'
-_AZ='10808'
-_AY='#7C3AED'
-_AX='hiddify'
-_AW='[a-z0-9]+'
-_AV='localIp'
+_B0='%{http_code}'
+_A_='/dev/null'
+_Az='%s://%s%s:%d'
+_Ay='--socks5-hostname'
+_Ax='https://registry-1.docker.io/v2/'
+_Aw='https://ghcr.io/v2/'
+_Av='只提供本地代理端口，节点/订阅需自己准备'
+_Au='https://github.com/bepass-org/oblivion-desktop'
+_At='https://github.com/Juwan-Hwang/Zephyr'
+_As='要密码就配 authentication（用户名:密码），并用 skip-auth-prefixes 放过本机 127.0.0.1/8'
+_Ar='https://github.com/alonedan/Bettbox'
+_Aq='shadowquic'
+_Ap='https://github.com/enfein/mieru'
+_Ao='https://github.com/klzgrad/naiveproxy'
+_An='hysteria2'
+_Am='clashmeta'
+_Al='顶部菜单「程序(Program)」→「允许其他设备连接」'
+_Ak='SwitchyOmega 是浏览器插件，只影响浏览器自身，系统其他程序用不到'
+_Aj='Watt Toolkit（Steam++）只加速特定游戏/商店流量，不是通用代理'
+_Ai='网易 UU 加速器是游戏加速专线，不提供标准 HTTP/SOCKS 代理端口'
+_Ah='迅游加速器是游戏加速专线，不提供标准 HTTP/SOCKS 代理端口'
+_Ag='Private Internet Access 客户端走虚拟网卡，不开放标准代理端口'
+_Af='rootExists'
+_Ae='docker.io'
+_Ad='cat %s 2>/dev/null'
+_Ac="sudo -S -p '' bash -c %s"
+_Ab='reachable'
+_Aa='socks'
+_AZ='gluetun'
+_AY='10808'
+_AX='#7C3AED'
+_AW='hiddify'
+_AV='[a-z0-9]+'
 _AU='no-cache, must-revalidate'
 _AT='Cache-Control'
 _AS='timeout'
@@ -121,9 +120,9 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from flask import Flask,request,jsonify,send_from_directory
 BASE=Path(__file__).parent
-APP_VERSION='1.8'
+APP_VERSION='1.9'
 VERSION_DATE='2026-12-13'
-VERSION_NOTES='\n'.join(['打开页面自动检测新版本，发现新版弹提示、版本徽标变绿加 ↑','代理端口提示改为讲「+2」规则：手动改过本机端口记得同步改代理端口，否则不生效','NAS Docker 已开全局代理时默认走直连（命令不带多余前缀）；三个网络选项加悬停说明','内置 25 张代理软件图标，容器部署开箱就有全套 logo；换图标改为双击防误触','识别 NAS Docker 全局代理：已开时升级命令不带多余代理前缀，并给出提醒','项目列表新增「端口」列，蓝色玻璃按钮，点一下直接打开项目页面','行内新增「启动 / 停止」，一键启停单个项目（未部署的不显示）','表头「项目」「端口」可点击排序，再点一次切升降序','界面文案精简，说明收进鼠标悬停提示，不占版面','升级命令默认走代理（直连拉不动），可切「代理优先 / 只直连」'])
+VERSION_NOTES='\n'.join(['记住上次保存的代理选择，重启 NAS 后不再回到默认','「当前用哪一个」新增「清除 NAS 代理」选项，选中后给出清除命令可直接复制','修复版本号不显示、容器 IP 误填进 NAS 连接框的问题','打开页面自动检测新版本，发现新版弹提示、版本徽标变绿加 ↑','代理端口提示改为讲「+2」规则：手动改过本机端口记得同步改代理端口，否则不生效','NAS Docker 已开全局代理时默认走直连（命令不带多余前缀）；三个网络选项加悬停说明','内置 25 张代理软件图标，容器部署开箱就有全套 logo；换图标改为双击防误触','识别 NAS Docker 全局代理：已开时升级命令不带多余代理前缀，并给出提醒','项目列表新增「端口」列，蓝色玻璃按钮，点一下直接打开项目页面','行内新增「启动 / 停止」，一键启停单个项目（未部署的不显示）','表头「项目」「端口」可点击排序，再点一次切升降序','界面文案精简，说明收进鼠标悬停提示，不占版面','升级命令默认走代理（直连拉不动），可切「代理优先 / 只直连」'])
 REPO_URL='https://github.com/rachavip/DockerBuddy'
 UPDATE_URLS=['https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION','https://mirror.ghproxy.com/https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION','https://gh-proxy.com/https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION']
 DATA_DIR=Path(os.environ.get('DATA_DIR')or str(BASE))
@@ -170,7 +169,7 @@ class LocalRunner:
 		E=timeout;A=cmd;F=dict(os.environ);F.setdefault('LANG','C.UTF-8')
 		if sudo and not D.is_root:
 			G=D.cfg.get(_i,{}).get(_c)or''
-			if G:A=_Ad%shell_quote(A);B=(G+'\n').encode()
+			if G:A=_Ac%shell_quote(A);B=(G+'\n').encode()
 			else:A='sudo -n bash -c %s'%shell_quote(A);B=b''
 		else:B=b''
 		try:C=subprocess.run(['bash','-lc',A],input=B,capture_output=_A,timeout=E,env=F);return C.stdout.decode(_q,_A4),C.stderr.decode(_q,_A4),C.returncode
@@ -193,7 +192,7 @@ class SSHRunner:
 		with A._lock:
 			if not A.cli:A.connect()
 			if sudo:
-				F=A.cfg[_i].get(_c)or'';G=_Ad%shell_quote(cmd);B,C,E=A.cli.exec_command(G,timeout=D)
+				F=A.cfg[_i].get(_c)or'';G=_Ac%shell_quote(cmd);B,C,E=A.cli.exec_command(G,timeout=D)
 				try:B.write(F+'\n');B.flush()
 				except Exception:0
 			else:B,C,E=A.cli.exec_command(cmd,timeout=D)
@@ -229,7 +228,7 @@ def detect_compose_files(nas,root):
 		A.sort(key=lambda x:(0 if x.lower()=='docker-compose.yml'else 1,x));D.append({_E:E,_r:F,_AC:A[0],'files':A})
 	return D
 def read_compose_meta(nas,path):
-	'读取 compose 的镜像与构建信息';A,D,B=nas.run(_Ae%shell_quote(path),timeout=20)
+	'读取 compose 的镜像与构建信息';A,D,B=nas.run(_Ad%shell_quote(path),timeout=20)
 	if B!=0:return{_AI:[],_A5:_B,_AJ:[],_s:[]}
 	C=RE_IMAGE.findall(A);return{_AI:C,_A5:bool(RE_BUILD.search(A)),_AJ:RE_CTN.findall(A),_s:parse_host_ports(A)}
 def detect_container_states(nas):
@@ -273,7 +272,7 @@ def scan_all(cfg):
 def read_docker_proxy(nas):
 	'从 docker info 读出守护进程当前代理，返回 (proxy_url, no_proxy)。\n\n    docker info 里 URL 常被脱敏成 xxxxx:xxxxx，所以优先读 systemd drop-in 原文。\n    ';I='no proxy';C,D='',''
 	for J in(_AK,'/etc/systemd/system/docker.service.d/http-proxy.conf'):
-		E,H,K=nas.run(_Ae%shell_quote(J),timeout=10)
+		E,H,K=nas.run(_Ad%shell_quote(J),timeout=10)
 		if K==0 and E.strip():
 			for F in E.splitlines():
 				L=F.strip();G=re.match('Environment\\s*=\\s*"?([A-Za-z_]+)=([^"]*)"?',L)
@@ -290,12 +289,12 @@ def read_docker_proxy(nas):
 		if _Z in B and I not in B and not C:C=A
 		elif I in B and not D:D=A
 	return C,D
-PROXY_REQUIRED_HOSTS=_Af,'registry-1.docker.io','index.docker.io','auth.docker.io','quay.io','registry.k8s.io','ghcr.io/x','mcr.microsoft.com','nvcr.io','registry.gitlab.com'
+PROXY_REQUIRED_HOSTS=_Ae,'registry-1.docker.io','index.docker.io','auth.docker.io','quay.io','registry.k8s.io','ghcr.io/x','mcr.microsoft.com','nvcr.io','registry.gitlab.com'
 DIRECT_PREFERRED_HOSTS='ghcr.io','docker.1ms.run','dockerproxy.net'
 def image_host(img):
 	'从镜像名取仓库域名；无域名视为 Docker Hub';A=img.split(_x,1)[0]
 	if'.'in A or _d in A or A=='localhost':return A
-	return _Af
+	return _Ae
 def _probe_digest(nas,img,env_prefix,timeout=30):
 	'跑一次 buildx imagetools，返回顶层 digest（失败返回空串）';A=timeout;C,D,D=nas.run('%stimeout %d docker buildx imagetools inspect %s 2>&1'%(env_prefix,max(A-5,10),shell_quote(img)),timeout=A)
 	for E in C.splitlines():
@@ -375,7 +374,7 @@ def header_logo():'页头标题旁的 logo（用户提供的小图，256x256）'
 @app.route('/api/config',methods=['GET',_h])
 def api_config():
 	H='hasPassword'
-	if request.method=='GET':A=load_cfg();B=json.loads(json.dumps(A));B['version']=APP_VERSION;B['version_note']=VERSION_NOTES;B['version_date']=VERSION_DATE;B['repo_url']=REPO_URL;B[_i][H]=bool(A[_i].get(_c));B[_Z][H]=bool(A[_Z].get(_c));B[_Z][_o]=A[_Z].get(_o)or{};B[_i][_c]='';B[_Z][_c]=A[_Z].get(_c)or'';G=detect_backend(A);B['runtime']={_A1:G,'kind':'本机直连（已部署在 NAS）'if G==_A3 else'SSH 远程连接',_AL:socket.gethostname(),_AV:get_local_ip(),'serverPort':SERVER_PORT,'needCredentials':G=='ssh','dockerFound':bool(_which(_AR)),_Ag:os.path.isdir(A.get(_n)or'')};return jsonify(B)
+	if request.method=='GET':A=load_cfg();B=json.loads(json.dumps(A));B['version']=APP_VERSION;B['version_note']=VERSION_NOTES;B['version_date']=VERSION_DATE;B['repo_url']=REPO_URL;B[_i][H]=bool(A[_i].get(_c));B[_Z][H]=bool(A[_Z].get(_c));B[_Z][_o]=A[_Z].get(_o)or{};B[_i][_c]='';B[_Z][_c]=A[_Z].get(_c)or'';G=detect_backend(A);B['runtime']={_A1:G,'kind':'本机直连（已部署在 NAS）'if G==_A3 else'SSH 远程连接',_AL:socket.gethostname(),'localIp':get_local_ip(),'serverPort':SERVER_PORT,'needCredentials':G=='ssh','dockerFound':bool(_which(_AR)),_Af:os.path.isdir(A.get(_n)or'')};return jsonify(B)
 	E=request.get_json(force=_A)or{};A=load_cfg();I={_Z:(_e,_F,_f),_i:(_e,'ip',_f),_n:('',)}
 	for C in(_i,_Z,'ui',_n,_A1):
 		if C not in E:continue
@@ -410,8 +409,8 @@ def api_version_check():
 	except Exception as H:return jsonify({_D:_B,_P:str(H)})
 @app.route('/api/detect')
 def api_detect():
-	'自动识别本机 / NAS 地址与执行后端';H='flyos';D='nasIp';C='nasHost';E=load_cfg();F=detect_backend(E);A={_AV:get_local_ip(),C:'',D:'',_AL:'',_A1:F}
-	if F==_A3:A[C]=socket.gethostname();A[D]=A[_AV];A[_AL]=socket.gethostname();A[_L]='服务已部署在 NAS 本机，直接本地执行 docker';return jsonify(A)
+	'自动识别本机 / NAS 地址与执行后端';H='flyos';D='nasIp';C='nasHost';E=load_cfg();F=detect_backend(E);A={'localIp':get_local_ip(),C:'',D:'',_AL:'',_A1:F}
+	if F==_A3:A[C]=socket.gethostname();A[D]='';A[_AL]=socket.gethostname();A[_L]='服务已部署在 NAS 本机，直接本地执行 docker；NAS IP 无需填写';return jsonify(A)
 	B=(E[_i].get(_e)or H).strip();A[C]=B
 	for G in[B,B+'.local',H]:
 		try:A[D]=socket.gethostbyname(G);A[_AL]=G;break
@@ -420,7 +419,7 @@ def api_detect():
 @app.route('/api/test')
 def api_test():
 	'测试执行通道与 docker 可用性';C=load_cfg();A=make_runner(C)
-	try:D=time.time();A.connect();E=int((time.time()-D)*1000);N,B,F=A.run('docker ps -q 2>&1 | head -1',timeout=20);G=F==0;H,B,B=A.run('docker compose version --short 2>/dev/null',timeout=15);I,B,B=A.run('id -nG 2>/dev/null || id -Gn',timeout=10);J=_AR in I.split();K,B,B=A.run('ls -d %s 2>/dev/null'%shell_quote(C.get(_n)),timeout=15);L=bool(K.strip());return jsonify({_D:_A,'connMs':E,_A1:A.kind,'dockerOk':G,'composeVersion':H.strip(),'inDockerGroup':J,_Ag:L,'root':C.get(_n)})
+	try:D=time.time();A.connect();E=int((time.time()-D)*1000);N,B,F=A.run('docker ps -q 2>&1 | head -1',timeout=20);G=F==0;H,B,B=A.run('docker compose version --short 2>/dev/null',timeout=15);I,B,B=A.run('id -nG 2>/dev/null || id -Gn',timeout=10);J=_AR in I.split();K,B,B=A.run('ls -d %s 2>/dev/null'%shell_quote(C.get(_n)),timeout=15);L=bool(K.strip());return jsonify({_D:_A,'connMs':E,_A1:A.kind,'dockerOk':G,'composeVersion':H.strip(),'inDockerGroup':J,_Af:L,'root':C.get(_n)})
 	except Exception as M:return jsonify({_D:_B,_P:str(M)}),200
 	finally:A.close()
 @app.route('/api/project/up',methods=[_h])
@@ -499,7 +498,7 @@ def api_shutdown():
 	A=request.environ.get('werkzeug.server.shutdown')
 	if A:A()
 	return jsonify({_D:_A})
-LAN_BLOCKLIST=[('proxifier','Proxifier 是客户端规则转发工具，它按规则把本机流量转给上游代理，自己不对外提供代理端口，NAS 连不进去'),('tun2socks','Tun2Socks 是把 TUN 流量转给上游的转发器，不是代理服务器，不能被 NAS 连入'),('sockscap','SocksCap 是客户端挂钩工具，只作用于本机进程，不对外提供代理端口'),('proxychains','ProxyChains 是 Linux 下的命令行转发器，只接管被它启动的进程，不监听端口'),('netch','Netch 是客户端转发工具，按规则转发本机流量，不对外提供可连入的代理端口'),('proxycap','ProxyCap 是客户端规则转发工具，不对外提供代理服务端口'),('expressvpn','ExpressVPN 等商业 VPN 客户端走虚拟网卡改路由，不开放 HTTP/SOCKS 代理端口'),('nordvpn','NordVPN 客户端走虚拟网卡，不开放标准代理端口给局域网'),('surfshark','Surfshark 客户端走虚拟网卡，不开放标准代理端口给局域网'),('cyberghost','CyberGhost 客户端走虚拟网卡，不开放标准代理端口给局域网'),('pia',_Ah),('privateinternetaccess',_Ah),('windscribe','Windscribe 客户端走虚拟网卡（需额外开「代理」功能才行）'),('openvpn','OpenVPN 官方客户端是纯 VPN 隧道，不开 HTTP/SOCKS 代理端口。要共享给局域网请改用清单里的「gluetun (OpenVPN)」容器方案'),('wireguard','WireGuard 是 VPN 隧道，不是 HTTP/SOCKS 代理。要用它请走清单里的「gluetun (OpenVPN)」，同一容器也支持 WireGuard'),('softether','SoftEther VPN 是 VPN 隧道，不是 HTTP/SOCKS 代理'),('迅游',_Ai),('xunyou',_Ai),('uu加速',_Aj),('网易uu',_Aj),('雷神加速','雷神加速器是游戏加速专线，不提供标准 HTTP/SOCKS 代理端口'),('奇游','奇游加速器是游戏加速专线，不提供标准 HTTP/SOCKS 代理端口'),('熊猫加速','熊猫加速器是游戏加速专线，不提供标准 HTTP/SOCKS 代理端口'),('海豚加速','海豚加速器是游戏加速专线，不提供标准 HTTP/SOCKS 代理端口'),('watt toolkit',_Ak),('steam++',_Ak),('switchyomega',_Al),('proxy switchy',_Al)]
+LAN_BLOCKLIST=[('proxifier','Proxifier 是客户端规则转发工具，它按规则把本机流量转给上游代理，自己不对外提供代理端口，NAS 连不进去'),('tun2socks','Tun2Socks 是把 TUN 流量转给上游的转发器，不是代理服务器，不能被 NAS 连入'),('sockscap','SocksCap 是客户端挂钩工具，只作用于本机进程，不对外提供代理端口'),('proxychains','ProxyChains 是 Linux 下的命令行转发器，只接管被它启动的进程，不监听端口'),('netch','Netch 是客户端转发工具，按规则转发本机流量，不对外提供可连入的代理端口'),('proxycap','ProxyCap 是客户端规则转发工具，不对外提供代理服务端口'),('expressvpn','ExpressVPN 等商业 VPN 客户端走虚拟网卡改路由，不开放 HTTP/SOCKS 代理端口'),('nordvpn','NordVPN 客户端走虚拟网卡，不开放标准代理端口给局域网'),('surfshark','Surfshark 客户端走虚拟网卡，不开放标准代理端口给局域网'),('cyberghost','CyberGhost 客户端走虚拟网卡，不开放标准代理端口给局域网'),('pia',_Ag),('privateinternetaccess',_Ag),('windscribe','Windscribe 客户端走虚拟网卡（需额外开「代理」功能才行）'),('openvpn','OpenVPN 官方客户端是纯 VPN 隧道，不开 HTTP/SOCKS 代理端口。要共享给局域网请改用清单里的「gluetun (OpenVPN)」容器方案'),('wireguard','WireGuard 是 VPN 隧道，不是 HTTP/SOCKS 代理。要用它请走清单里的「gluetun (OpenVPN)」，同一容器也支持 WireGuard'),('softether','SoftEther VPN 是 VPN 隧道，不是 HTTP/SOCKS 代理'),('迅游',_Ah),('xunyou',_Ah),('uu加速',_Ai),('网易uu',_Ai),('雷神加速','雷神加速器是游戏加速专线，不提供标准 HTTP/SOCKS 代理端口'),('奇游','奇游加速器是游戏加速专线，不提供标准 HTTP/SOCKS 代理端口'),('熊猫加速','熊猫加速器是游戏加速专线，不提供标准 HTTP/SOCKS 代理端口'),('海豚加速','海豚加速器是游戏加速专线，不提供标准 HTTP/SOCKS 代理端口'),('watt toolkit',_Aj),('steam++',_Aj),('switchyomega',_Ak),('proxy switchy',_Ak)]
 _ZW=' \t\xa0\u3000-_./\\()（）[]【】{}·、,，。:：;；+&'
 _ZW_TABLE={ord(A):_b for A in _ZW}
 _SEP_TABLE={ord(A):' 'for A in _ZW}
@@ -518,7 +517,7 @@ def norm_name_hit(key,target):
 	'判断 key 是否命中 target —— 大小写通配，兼顾全角与分隔符。\n\n    规则分两档：\n      1. 长短键（≥4 个字符，或含中文）：归一化后做**子串**包含。\n         这样 "Proxifier 4.8" 命中 "proxifier"、"网易UU加速器" 命中 "uu加速"。\n      2. 短英文键（纯字母数字且 <4 个字符，如 pia）：要求**整词**出现。\n         否则 "pia" 会命中 "utopia" / "sepia" 这类词里的字母串，误拦无关软件。\n    ';C=target;A=norm_name(key);B=norm_name(C)
 	if not A or not B:return _B
 	if A==B:return _A
-	D=len(A)<4 and re.fullmatch(_AW,A)is not _b
+	D=len(A)<4 and re.fullmatch(_AV,A)is not _b
 	if D:return A in name_tokens(C)
 	return A in B
 def check_lan_blocked(name):
@@ -530,11 +529,11 @@ def _name_similar(nn,pn,raw_name,raw_target):
 	'返回相似度分数，0 表示不相关。';B=nn;A=pn
 	if not B or not A:return 0
 	if B==A:return 3000+len(A)
-	C=len(B)<4 and re.fullmatch(_AW,B)is not _b
+	C=len(B)<4 and re.fullmatch(_AV,B)is not _b
 	if C:
 		if B in name_tokens(raw_target):return 2000+len(B)
 	elif len(B)>=3 and B in A:return 2000+len(B)
-	D=len(A)<4 and re.fullmatch(_AW,A)is not _b
+	D=len(A)<4 and re.fullmatch(_AV,A)is not _b
 	if D:
 		if A in name_tokens(raw_name):return 1000+len(A)
 	elif len(A)>=3 and A in B:return 1000+len(A)
@@ -554,12 +553,12 @@ def find_existing_proxy(cfg,name):
 		E=A.get(_E)or'';F=_name_similar(B,norm_name(E),name,E)
 		if F>D:C,D=A,F
 	return C
-PROXY_PRESETS=[{_C:_AX,_E:'Hiddify',_G:_K,_F:'12338',_W:['12334','12335','12336','12337','12339'],_L:'mixed 端口，HTTP/SOCKS5 同一端口',_M:'https://hiddify.com/',_N:'https://github.com/hiddify/hiddify-app',_T:_A,_U:'设置 → 入站 → 局域网共享：开「安全 VPN 共享」',_X:_f,_Q:['设置 → 入站：确认「服务模式」是「仅代理服务」','同一页往下找「局域网共享」，打开「安全 VPN 共享」总开关','「共享端口」填 12338（与这里默认端口一致；改了这里也要改成一样）','下面的「代理密钥」就是密码：点右侧眼睛图标显示，把它填到「连接设置 → 密码」','「其他端口 → 本地直连端口」12337 是给本机直连用的，不是给NAS连的，别填这个','最后在 Windows 防火墙里放行 Hiddify（专用+公用都勾上）'],_o:_A,_f:_AX,'authHint':'Hiddify 的局域网共享必须带「代理密钥」，在 设置 → 入站 → 局域网共享 → 代理密钥 里看',_O:[_S,_V,_g],_R:{_H:_AY,_I:_J,_Y:'H'}},{_C:'clashparty',_E:'Clash Party',_G:_K,_F:_z,_W:[_AA,_AM],_L:'原 Mihomo Party；mihomo 内核 GUI，混合端口',_M:'https://clash.party/',_N:'https://github.com/mihomo-party-org/clash-party',_T:_A,_U:'设置 → 打开「允许局域网连接」(allow-lan)',_X:_a,_Q:['打开 Clash Party → 「设置」','打开「允许局域网连接」(Allow LAN)','同一页看「混合端口」，常见默认 7890（老版本可能是 7897），以界面显示为准','保存后重启内核；报端口被占用就换一个端口，两边同步改','最后在 Windows 防火墙放行 Clash Party'],_O:[_S,_V,_g],_R:{_H:'#EA580C',_I:_J,_Y:'CP'}},{_C:'clashverge',_E:'Clash Verge Rev',_G:_K,_F:_AM,_W:[_z,'7898'],_L:'mixed-port 默认 7897',_M:'https://clash-verge-rev.github.io/',_N:'https://github.com/clash-verge-rev/clash-verge-rev',_T:_A,_U:'设置 → 允许局域网连接(allow-lan) 打开',_X:_a,_Q:['打开 Clash Verge Rev → 「设置」','打开「局域网连接」(Allow LAN)；旁边网络小图标点开能看到本机各网卡 IP','同栏「端口设置」里看「混合代理端口」，默认 7897（这里要填一样的）','⚠ 启动时若 7897 被占用，Verge 会临时换端口跑，但设置里显示不变；这时要看「端口设置」窗口里的当前运行端口，别只看设置的 7897','allow-lan 由客户端接管，改订阅 YAML 不生效，必须在设置页改'],_O:[_S,_V,_g],_R:{_H:'#2563EB',_I:_J,_Y:'CV'}},{_C:'karing',_E:'Karing',_G:_K,_F:'3067',_W:['3066','3065'],_L:'混合端口，socks/http/https 都支持',_M:'https://karing.app/',_N:'',_T:_A,_U:'设置 → 关新手模式 → 网络共享 → 允许其他主机接入',_X:_a,_Q:['设置 → 先关闭「新手模式」（不关会隐藏高级项，也不生效）','设置 → 「网络共享」→ 打开「允许其他主机接入」','顺手在「网络接口」记下本机 IP（如 192.168.1.110）','设置 → 「端口」看当前开放端口：基于规则 3067 / 全代理 3066 / 全直连 3065','Windows 防火墙 → 允许应用通过 → 把 karing 的「专用」和「公用」都勾上','⚠ 若连不上就先清空 karing 相关防火墙规则再重新建'],_O:[_S,_V,_g],_R:{_H:'#0D9488',_I:_J,_Y:'KA'}},{_C:'flclash',_E:'FlClash',_G:_K,_F:_z,_W:[_AA],_L:'mixed-port',_M:'',_N:'https://github.com/chen08209/FlClash',_T:_A,_U:'工具 → 常规 → 打开「局域网代理」',_X:_a,_Q:['打开 FlClash，确认已连接（有可用配置）','「工具」→「常规」→ 打开「局域网代理」开关','「工具」→「端口」看「混合端口」，默认 7890（改了这里要填一样的）','要密码就开「工具 → 常规 → 本地代理认证」，再点「账户/密码」看凭据','最后在 Windows 防火墙放行 FlClash'],_O:[_S,_V,_g],_R:{_H:'#0EA5E9',_I:_J,_Y:'FC'}},{_C:'v2rayn',_E:'v2rayN',_G:_K,_F:_AZ,_W:['10809',_A0],_L:'默认 socks 10808',_M:'',_N:'https://github.com/2dust/v2rayN',_T:_A,_U:'参数设置 → 勾「允许来自局域网的连接」和「为局域网开启新的端口」。局域网端口 = 本机混合端口 + 2（默认 10808 → 10810）。如果自己改过本机端口，局域网端口会跟着变，记得把本程序「连接设置 → 本机代理端口」改成新的局域网端口，不改不生效',_X:_a,_Q:['「设置 → 参数设置」→ 第一个标签「Core: 基础设置」','勾上「允许来自局域网的连接」','勾了「为局域网开启新的端口」后：局域网端口 = 本机混合端口 + 2（默认 10808 → 局域网 10810）','★ 如果自己手动改过本机混合端口，局域网端口会跟着变成「新端口 + 2」——记得回到本程序「连接设置 → 本机代理端口」改成这个新的局域网端口，不改不生效','不勾「为局域网开启新的端口」时，本机端口直接对局域网开放，两边填同一个数','最准的是主界面底部状态栏「局域网」后面显示的那个端口号；没开显示 none','最后在 Windows 防火墙「允许应用通过」里把 v2rayN 和核心程序（xray.exe）都勾上专用+公用'],_O:[_S,_V],_R:{_H:'#16A34A',_I:_J,_Y:'vN'}},{_C:'onexray',_E:'OneXray',_G:_K,_F:'11024',_W:['11025',_AZ],_L:'Xray 内核；10808 只给本机，局域网用 11024',_M:'https://onexray.com/',_N:'https://github.com/YuanDevTeam/OneXray',_T:_A,_U:'Xray → 局域网代理共享：开共享，端口 11024',_X:_a,_Q:['打开 Xray → 「局域网代理共享」','打开「启用共享」，端口填 11024（1024–65535 内任选，改这里端口要同步改）','要密码就在「认证」里打开「要求认证」并填用户名密码，两种协议共用同一组凭据','保存后必须从 OneXray 里重启一次 VPN 才生效（只保存不重启不生效）','⚠ 不要填 10808：那是本机回环专用，NAS 连不进来'],_O:[_S,_V],_R:{_H:'#65A30D',_I:_J,_Y:'OX'}},{_C:'cfw',_E:'Clash for Windows',_G:_K,_F:_z,_W:[_AA],_L:'已停更，仓库已删除','stale':_A,_M:'',_N:'',_T:_A,_U:'General → Allow LAN 打开（项目已停更，能用但没人维护）',_X:_a,_Q:['左侧「General（常规）」页','打开「Allow LAN」开关','同页看「Mixed Port」，默认 7890（这里要填一样的）','⚠ 项目已停更、GitHub 仓库已删除，只能靠旧文档 + 界面，建议换 Clash Verge Rev'],_O:[_S,_V,_g],_R:{_H:'#D97706',_I:_J,_Y:'CW'}},{_C:'nekoray',_E:'Nekoray / NekoBox',_G:_K,_F:'2080',_W:['2081'],_L:'已停止维护','stale':_A,_M:'https://matsuridayo.github.io/',_N:'https://github.com/MatsuriDayo/nekoray',_T:_A,_U:'程序(Program) → 允许其他设备连接',_X:'issue',_Q:[_Am,'该项打开后自动监听 0.0.0.0:2080（mixed 端口，SOCKS5/HTTP 同口）','端口若不同：首选项 → 基本设置 →「mixed 监听端口」看实际值','⚠ 这个开关在「程序」菜单里，不在「设置」里，很多人找不到'],_O:[_S,_V],_R:{_H:'#DB2777',_I:_J,_Y:'NK'}},{_C:'throne',_E:'Throne',_G:_K,_F:'2080',_L:'Nekoray 的续作（2025-07 改名）；sing-box 内核，混合端口 2080，节点自备',_M:'https://throneproj.github.io/',_N:'https://github.com/throneproj/Throne',_T:_A,_U:'程序(Program) → 允许其他设备连接，再重启正在运行的配置档',_X:_a,_Q:[_Am,'再重启正在运行的配置档（官方原文：restart the running profile）','状态栏显示 Mixed: 192.168.x.x:2080，NAS 就填这个地址和端口','Windows 防火墙弹窗时放行 ThroneCore（或「允许应用通过防火墙」里手动加）','其他设备设 SOCKS5 或 HTTP 代理，填上面的局域网地址 + 2080','混合端口默认 2080；可在 设置 → 基本设置 → 连接 → 本地代理 改监听地址/端口'],_O:[_S,_V],_R:{_H:_AY,_I:_J,_Y:'TH'}},{_C:'singbox',_E:'sing-box',_G:_K,_F:'2080',_W:[_A0,_z],_L:'视配置而定',_M:'https://sing-box.sagernet.org/',_N:'https://github.com/SagerNet/sing-box',_T:_A,_U:'配置里 inbound 的 listen 写成 0.0.0.0（不是 127.0.0.1）',_X:_a,_Q:['sing-box 是内核，没有图形开关，只能改配置文件','找到 inbound 段，把 "listen": "127.0.0.1" 改成 "listen": "0.0.0.0"','同一段的 "port" 就是这里要填的端口（示例 2080，以你配置为准）','改完重启 sing-box 服务','⚠ 若用图形客户端（如 sing-box for Android/SFA）请在该客户端的设置里开「允许局域网」'],_O:[_S,_V,_g],_R:{_H:'#4F46E5',_I:_J,_Y:'SB'}},{_C:_An,_E:'mihomo（原 Clash.Meta）',_G:_K,_F:_z,_W:[_AA,'7892'],_L:'Clash.Meta 已改名 mihomo，同一内核不是两个软件；mixed 端口 7890',_M:'https://wiki.metacubex.one/',_N:'https://github.com/MetaCubeX/mihomo',_T:_A,_U:"配置写 allow-lan: true + bind-address: '*'",_X:_a,_Q:['Clash.Meta 现在叫 mihomo，配置写法完全没变，旧教程照用',"配置文件里加两行：allow-lan: true 和 bind-address: '*'",'⚠ 只写 allow-lan 不写 bind-address 时，部分版本仍只监听 127.0.0.1，两行都要有','同一份配置里看 mixed-port（默认 7890）；只开 socks 就是 socks-port，只开 http 是 port','改完重启 mihomo 进程/服务','验证：启动日志出现 Mixed(http+socks) proxy listening at: [::]:7890 才算对；显示 127.0.0.1 就是只本机','⚠ 别把 external-controller（9090）当代理端口，那是 Web 面板 API'],_O:[_S,_V,_g],_R:{_H:'#0F766E',_I:_J,_Y:'MH'}},{_C:'xray',_E:'Xray',_G:_K,_F:_AZ,_W:['10809',_A0],_L:'Xray-core 内核；10808 socks / 10809 http',_M:'https://xtls.github.io/',_N:'https://github.com/XTLS/Xray-core',_T:_A,_U:'inbound 的 listen 写 0.0.0.0（官方默认就是）',_X:_a,_Q:['Xray-core 是内核，没有界面，只能改 config.json','找 inbounds 里你要用的那段，确认 "listen": "0.0.0.0"（官方默认值就是 0.0.0.0）','⚠ 写成 127.0.0.1 就只有本机能连；这是最常见的连不上原因','同一段的 "port" 是要填的端口：v2rayN 习惯 socks 10808、http 10809','协议看 "protocol": "socks" 或 "http"；socks 那段要有 "auth": "noauth" 才免密','改完重启 xray 进程','⚠ 若你用的外壳是 v2rayN / OneXray，别直接改它的 config.json（会被覆盖），去外壳设置里开「允许来自局域网」'],_O:[_S,_V],_R:{_H:'#1D4ED8',_I:_J,_Y:'XR'}},{_C:_Ao,_E:'Hysteria2',_G:_K,_F:_A0,_W:['8080'],_L:'Hysteria 项目的最新版（v2，原 v1 已移除）；QUIC 协议，socks5 1080 / http 8080',_M:'https://hysteria.network/',_N:'https://github.com/apernet/hysteria',_T:_A,_U:'客户端 socks5.listen 改 0.0.0.0:1080',_X:_a,_Q:['客户端配置里 socks5 段的 listen 默认是 127.0.0.1:1080，只有本机能连','改成 0.0.0.0:1080','2.4.1 起支持同端口同时跑 socks5 和 http：把 http 段的 listen 也写成 0.0.0.0:1080','想分开就把 http.listen 写成 0.0.0.0:8080','要认证：在 socks5 / http 段里加 username 和 password','⚠ 别和 TUN 模式的 tcpTProxy / udpTProxy 搞混，那些不是给别的机器连的代理端口'],_O:[_S,_V],_R:{_H:'#9F1239',_I:_J,_Y:'H2'}},{_C:'naive',_E:'NaiveProxy',_G:_K,_F:_A0,_W:[],_L:'默认就监听 0.0.0.0；不支持密码认证',_M:_Ap,_N:_Ap,_T:_A,_U:'listen 默认已是 socks://0.0.0.0:1080，可直接用',_X:_a,_Q:['配置文件 config.json 里的 listen 同时决定「协议」和「监听地址」','官方默认值就是 "socks://0.0.0.0:1080" —— 已经是全网卡监听，不用改就能用','想用 HTTP 代理就写 "http://0.0.0.0:1080"（协议和端口都在 listen 里定，同一端口只能二选一）','⚠ 写成 127.0.0.1 就只有本机能连，NAS 连不进来','改完重启 naive 进程','⚠ naive 的 socks 入口不支持用户名密码认证，别指望在这里填账号'],_O:[_S,_V],_R:{_H:'#C2410C',_I:_J,_Y:'NV'}},{_C:'mieru',_E:'Mieru',_G:_K,_F:_A0,_W:['8080'],_L:'socks5 1080 / http 8080；LAN 开关默认关',_M:_Aq,_N:_Aq,_T:_A,_U:'socks5ListenLAN 默认 false，必须改成 true',_X:_a,_Q:['mieru 的局域网开关默认是关的（false），不手动开就连不上','客户端配置里把 "socks5ListenLAN": false 改成 true（socks5 端口默认 1080）','要 HTTP 代理：设 "httpProxyPort": 8080，并把 "httpProxyListenLAN" 也改成 true','改完必须依次执行：mieru apply config client_config.json，然后 mieru stop，再 mieru start','⚠ 只改 json 文件不执行 apply 是不生效的','用 mieru describe config 确认改动真的写进去了','⚠ 这个软件的 LAN 开关是独立布尔项，不写在监听地址里，最容易漏'],_O:[_S,_V],_R:{_H:'#7E22CE',_I:_J,_Y:'MI'}},{_C:_Ar,_E:'ShadowQuic',_G:_K,_F:'1089',_W:[_A0,'8080'],_L:'0-RTT QUIC；inbound 示例 1089',_M:'https://spongebob888.github.io/shadowquic/',_N:'https://github.com/spongebob888/shadowquic',_T:_A,_U:'inbound.bind-addr 写 0.0.0.0:1089',_X:_a,_Q:['客户端配置在 inbound 段，type: socks','bind-addr 官方示例是 "127.0.0.1:1089"（只本机），改成 "0.0.0.0:1089"','1089 只是示例端口，可换成你习惯的（1080 / 8080 都行）','⚠ outbound 段才是指向服务器的部分，改错方向就完全不通','要认证：inbound 下加 users 列表（username / password）','⚠ 名字和 Shadowsocks 很像但不是同一个软件，别选混'],_O:[_S],_R:{_H:'#155E75',_I:_J,_Y:'SQ'}},{_C:'bettbox',_E:'Bettbox',_G:_K,_F:_z,_W:[_AA,_AM],_L:'Mihomo 内核；从 FlClash 早期版重构',_M:_As,_N:_As,_T:_A,_U:'设置 → 打开「Allow LAN access」（允许局域网访问）',_X:_a,_Q:['打开 Bettbox → 「设置」→ 找到「Allow LAN access」并打开','同一处看「混合端口 / Mixed Port」，默认 7890（这里要填一样的）','⚠ Bettbox 默认只监听 127.0.0.1:7890，开关不开就只能本机用','开关打开后重启一次代理，让内核重新绑定到 0.0.0.0','确认方法：在终端执行 ss -tlnp | grep 7890，看到 *:7890 才对；显示 127.0.0.1:7890 就是没生效','也可以在配置 YAML 里直接写 allow-lan: true 和 bind-address: "0.0.0.0"（等价于界面开关）',_At,'最后在 Windows 防火墙放行 Bettbox（专用+公用都勾上）'],_O:[_S,_V,_g],_R:{_H:'#14B8A6',_I:_J,_Y:'BB'}},{_C:'zephyr',_E:'Zephyr',_G:_K,_F:_z,_W:[_AA,_AM],_L:'Mihomo 内核；Tauri + Rust 写的 GUI',_M:_Au,_N:_Au,_T:_A,_U:"界面没这开关，得在配置里写 allow-lan: true + bind-address: '*'",_X:'issue',_Q:['Zephyr 是 mihomo(Clash Meta) 内核的图形客户端，局域网共享本质上就是 mihomo 的 allow-lan','⚠ 但 Zephyr 界面里没有这个开关（功能清单里只有「端口配置」弹窗，只管端口不管 allow-lan）','所以：打开 Zephyr → 配置(Profiles) → 编辑当前正在用的那份 YAML',"在最外层（和 mixed-port 同一层）加两行：allow-lan: true 和 bind-address: '*'",'⚠ 只写 allow-lan 不写 bind-address，部分版本仍只监听 127.0.0.1，两行都要有','端口看同一份配置里的 mixed-port，默认 7890（这里要填一样的）','保存后回 Zephyr 重启内核；它会先跑 mihomo -t 预校验，配置写错会直接拒绝启动，不会默默失败','验证：终端执行 ss -tlnp | grep 7890，看到 *:7890 才对；显示 127.0.0.1:7890 就是没生效','⚠ 别把 external-controller（9090）当代理端口，那是 Web 面板 API，不是给浏览器用的',_At],_O:[_S,_V,_g],_R:{_H:'#4338CA',_I:_J,_Y:'ZP'}},{_C:'oblivion',_E:'Oblivion',_G:_K,_F:'8086',_W:['8087'],_L:'Cloudflare WARP 客户端；sing-box 做 TUN',_M:_Av,_N:_Av,_T:_A,_U:'设置 → 打开「Share (LAN)」；并把代理模式设为「无 / none」',_X:_a,_Q:['Oblivion 是 Cloudflare WARP 的桌面客户端（用 sing-box 做 TUN），本身带一个本地 socks5 代理','⚠ 关键前提：把「代理模式 / Proxy Mode」设成「无 / none」','  设成 System Proxy 时它只改系统设置，不保证对外监听；设成 none 它才会老老实实开一个本地代理端口','然后到设置里打开「Share (LAN)」（允许局域网访问）','端口默认 8086（这里就填 8086）；可在设置里自定义，自定义后两边要一致','⚠ 这个开关有历史 bug：早期 v0.4.5~v0.4.7 勾了仍只绑 127.0.0.1（官方 issue #142）','  若你勾了还是连不上，按官方回复的做法：先「恢复默认设置 / Reset」，再重新打开 Share (LAN)','验证：Windows 上执行 netstat -an | findstr 8086，看到 0.0.0.0:8086 才对；显示 127.0.0.1:8086 就是没生效','最后在 Windows 防火墙放行 Oblivion（专用+公用都勾上）','⚠ 别指望它给 HTTP 代理：它开的是 socks5，本程序协议选 SOCKS5 即可'],_O:[_S],_R:{_H:'#1E40AF',_I:_J,_Y:'OB'}},{_C:_Aa,_E:'gluetun (OpenVPN)',_G:_V,_F:'8888',_W:['8388'],_L:'Docker 容器；把 OpenVPN/WireGuard 包成带 HTTP 代理的出口',_M:'https://github.com/qdm12/gluetun-wiki',_N:'https://github.com/qmcgaw/docker',_T:_A,_U:'加 -e HTTPPROXY=on 并发布 8888 端口，即可给局域网用',_X:_a,_Q:['先认清：OpenVPN 官方客户端（openvpn-gui / OpenVPN Connect）是纯隧道，不开代理端口，NAS 用不了','要给 NAS/局域网用，正确做法是用 gluetun 容器把 OpenVPN 包一层，它自带 HTTP 代理','docker-compose.yml 里最关键两行：environment 加 HTTPPROXY=on，ports 加 "8888:8888/tcp"','再按你的机场/服务商填 OPENVPN_USER / OPENVPN_PASSWORD（或 VPN_TYPE=wireguard + 私钥）','⚠ 容器必须加 cap_add: - NET_ADMIN，否则 VPN 起不来','客户端（本程序）填 Docker 宿主机 IP:8888 —— 即 NAS 的局域网 IP:8888','要账号密码就加 HTTPPROXY_USER / HTTPPROXY_PASSWORD 两个环境变量','⚠ Chrome/浏览器不支持带认证的代理弹窗，需要认证时用 curl 或支持认证的客户端先验','验证：在别的机器执行 curl -x http://NAS的IP:8888 https://ipinfo.io/ip，出口 IP 应是 VPN 的','它也支持返回 SOCKS5：加 SHADOWSOCKS=on 并发布 8388/tcp 和 8388/udp','⚠ gluetun 的 8000 端口是控制 API，不是代理端口，别填错'],_O:[_V,_g,_S],_R:{_H:'#0E7490',_I:_J,_Y:'GT'}},{_C:'ss',_E:'Shadowsocks',_G:_S,_F:_A0,_W:['1081'],_L:'经典 socks5',_M:'https://shadowsocks.org/',_N:'https://github.com/shadowsocks/shadowsocks-windows',_T:_A,_U:'托盘右键 → 勾选「允许其他设备连接」',_X:'unverified',_Q:['右键任务栏托盘的 Shadowsocks 小飞机图标','勾选「允许其他设备连接」（部分版本在「服务器」菜单下面）','端口在「服务器 → 编辑服务器」里看「本地端口」，默认 1080','⚠ 官方 README/Wiki 里没写这个菜单项，我未能从官方文档核实到，若你的版本没有这项请告诉我'],_O:[_S],_R:{_H:'#334155',_I:_J,_Y:'SS'}},{_C:'v2raya',_E:'v2rayA',_G:_V,_F:'20171',_W:['20172','20170'],_L:'Web 面板 + http 代理；也可装在本 NAS 上给容器用',_M:'https://v2raya.org/',_N:'https://github.com/v2rayA/v2rayA',_T:_A,_U:'设置 → 地址与端口：20171(HTTP) / 20170(SOCKS)',_X:_a,_Q:['先分清两种情况：①v2rayA 装在别的电脑上 → 填那台电脑的 IP；②v2rayA 装在本 NAS 的 Docker 里 → 填本机地址','浏览器打开 http://电脑IP:2017 进 v2rayA 面板（这是管理页面，不是代理端口）','设置 → 「地址与端口」→ 找到「端口分享 / 入站端口」区域','确认这几个入站端口已启用：20170 SOCKS、20171 HTTP、20172 带分流HTTP','要让局域网设备连，监听地址需为 0.0.0.0（Docker 部署用 V2RAYA_ADDRESS=0.0.0.0:2017）','⚠ 若 v2rayA 就在本 NAS 上、要给别的容器用：容器里填 127.0.0.1 会指向容器自己，连不上','  正确写法是填 NAS 的局域网 IP（如 192.168.x.x:20171），或走 docker 网关 172.17.0.1:20171','  更省事的做法：把 v2rayA 容器和业务容器放进同一个自定义网络，直接填容器名:20171','⚠ 不要填 2017：那是 Web 面板，连上去只会打开网页，不是代理'],_O:[_V,_g],_R:{_H:'#059669',_I:_J,_Y:'vA'}},{_C:_u,_E:'不走代理（直连）',_G:'',_F:'',_W:[],_L:'清除 docker 代理',_M:'',_N:'',_T:_A,_U:'',_O:[],_R:{_H:'#94A3B8',_I:_J,_Y:'—'}}]
-_NODE_META={_AX:('builtin','内置免费 WARP + Psiphon 配置，不用买节点；还会自动测速选最快节点'),'oblivion':('builtin','基于 Cloudflare WARP，自带免费网络，不用买节点'),_Aa:('vpn','容器免费，但需要你自己的 OpenVPN/WireGuard 账号（通常付费）')}
-for _p in PROXY_PRESETS:_mode,_hint=_NODE_META.get(_p[_C],('self',_Aw));_p['nodeMode']=_mode;_p['nodeHint']=_hint
-_NO_UI={'singbox',_An,'xray',_Ao,'naive','mieru',_Ar,_Aa}
+PROXY_PRESETS=[{_C:_AW,_E:'Hiddify',_G:_K,_F:'12338',_W:['12334','12335','12336','12337','12339'],_L:'mixed 端口，HTTP/SOCKS5 同一端口',_M:'https://hiddify.com/',_N:'https://github.com/hiddify/hiddify-app',_T:_A,_U:'设置 → 入站 → 局域网共享：开「安全 VPN 共享」',_X:_f,_Q:['设置 → 入站：确认「服务模式」是「仅代理服务」','同一页往下找「局域网共享」，打开「安全 VPN 共享」总开关','「共享端口」填 12338（与这里默认端口一致；改了这里也要改成一样）','下面的「代理密钥」就是密码：点右侧眼睛图标显示，把它填到「连接设置 → 密码」','「其他端口 → 本地直连端口」12337 是给本机直连用的，不是给NAS连的，别填这个','最后在 Windows 防火墙里放行 Hiddify（专用+公用都勾上）'],_o:_A,_f:_AW,'authHint':'Hiddify 的局域网共享必须带「代理密钥」，在 设置 → 入站 → 局域网共享 → 代理密钥 里看',_O:[_S,_V,_g],_R:{_H:_AX,_I:_J,_Y:'H'}},{_C:'clashparty',_E:'Clash Party',_G:_K,_F:_z,_W:[_AA,_AM],_L:'原 Mihomo Party；mihomo 内核 GUI，混合端口',_M:'https://clash.party/',_N:'https://github.com/mihomo-party-org/clash-party',_T:_A,_U:'设置 → 打开「允许局域网连接」(allow-lan)',_X:_a,_Q:['打开 Clash Party → 「设置」','打开「允许局域网连接」(Allow LAN)','同一页看「混合端口」，常见默认 7890（老版本可能是 7897），以界面显示为准','保存后重启内核；报端口被占用就换一个端口，两边同步改','最后在 Windows 防火墙放行 Clash Party'],_O:[_S,_V,_g],_R:{_H:'#EA580C',_I:_J,_Y:'CP'}},{_C:'clashverge',_E:'Clash Verge Rev',_G:_K,_F:_AM,_W:[_z,'7898'],_L:'mixed-port 默认 7897',_M:'https://clash-verge-rev.github.io/',_N:'https://github.com/clash-verge-rev/clash-verge-rev',_T:_A,_U:'设置 → 允许局域网连接(allow-lan) 打开',_X:_a,_Q:['打开 Clash Verge Rev → 「设置」','打开「局域网连接」(Allow LAN)；旁边网络小图标点开能看到本机各网卡 IP','同栏「端口设置」里看「混合代理端口」，默认 7897（这里要填一样的）','⚠ 启动时若 7897 被占用，Verge 会临时换端口跑，但设置里显示不变；这时要看「端口设置」窗口里的当前运行端口，别只看设置的 7897','allow-lan 由客户端接管，改订阅 YAML 不生效，必须在设置页改'],_O:[_S,_V,_g],_R:{_H:'#2563EB',_I:_J,_Y:'CV'}},{_C:'karing',_E:'Karing',_G:_K,_F:'3067',_W:['3066','3065'],_L:'混合端口，socks/http/https 都支持',_M:'https://karing.app/',_N:'',_T:_A,_U:'设置 → 关新手模式 → 网络共享 → 允许其他主机接入',_X:_a,_Q:['设置 → 先关闭「新手模式」（不关会隐藏高级项，也不生效）','设置 → 「网络共享」→ 打开「允许其他主机接入」','顺手在「网络接口」记下本机 IP（如 192.168.1.110）','设置 → 「端口」看当前开放端口：基于规则 3067 / 全代理 3066 / 全直连 3065','Windows 防火墙 → 允许应用通过 → 把 karing 的「专用」和「公用」都勾上','⚠ 若连不上就先清空 karing 相关防火墙规则再重新建'],_O:[_S,_V,_g],_R:{_H:'#0D9488',_I:_J,_Y:'KA'}},{_C:'flclash',_E:'FlClash',_G:_K,_F:_z,_W:[_AA],_L:'mixed-port',_M:'',_N:'https://github.com/chen08209/FlClash',_T:_A,_U:'工具 → 常规 → 打开「局域网代理」',_X:_a,_Q:['打开 FlClash，确认已连接（有可用配置）','「工具」→「常规」→ 打开「局域网代理」开关','「工具」→「端口」看「混合端口」，默认 7890（改了这里要填一样的）','要密码就开「工具 → 常规 → 本地代理认证」，再点「账户/密码」看凭据','最后在 Windows 防火墙放行 FlClash'],_O:[_S,_V,_g],_R:{_H:'#0EA5E9',_I:_J,_Y:'FC'}},{_C:'v2rayn',_E:'v2rayN',_G:_K,_F:_AY,_W:['10809',_A0],_L:'默认 socks 10808',_M:'',_N:'https://github.com/2dust/v2rayN',_T:_A,_U:'参数设置 → 勾「允许来自局域网的连接」和「为局域网开启新的端口」。局域网端口 = 本机混合端口 + 2（默认 10808 → 10810）。如果自己改过本机端口，局域网端口会跟着变，记得把本程序「连接设置 → 本机代理端口」改成新的局域网端口，不改不生效',_X:_a,_Q:['「设置 → 参数设置」→ 第一个标签「Core: 基础设置」','勾上「允许来自局域网的连接」','勾了「为局域网开启新的端口」后：局域网端口 = 本机混合端口 + 2（默认 10808 → 局域网 10810）','★ 如果自己手动改过本机混合端口，局域网端口会跟着变成「新端口 + 2」——记得回到本程序「连接设置 → 本机代理端口」改成这个新的局域网端口，不改不生效','不勾「为局域网开启新的端口」时，本机端口直接对局域网开放，两边填同一个数','最准的是主界面底部状态栏「局域网」后面显示的那个端口号；没开显示 none','最后在 Windows 防火墙「允许应用通过」里把 v2rayN 和核心程序（xray.exe）都勾上专用+公用'],_O:[_S,_V],_R:{_H:'#16A34A',_I:_J,_Y:'vN'}},{_C:'onexray',_E:'OneXray',_G:_K,_F:'11024',_W:['11025',_AY],_L:'Xray 内核；10808 只给本机，局域网用 11024',_M:'https://onexray.com/',_N:'https://github.com/YuanDevTeam/OneXray',_T:_A,_U:'Xray → 局域网代理共享：开共享，端口 11024',_X:_a,_Q:['打开 Xray → 「局域网代理共享」','打开「启用共享」，端口填 11024（1024–65535 内任选，改这里端口要同步改）','要密码就在「认证」里打开「要求认证」并填用户名密码，两种协议共用同一组凭据','保存后必须从 OneXray 里重启一次 VPN 才生效（只保存不重启不生效）','⚠ 不要填 10808：那是本机回环专用，NAS 连不进来'],_O:[_S,_V],_R:{_H:'#65A30D',_I:_J,_Y:'OX'}},{_C:'cfw',_E:'Clash for Windows',_G:_K,_F:_z,_W:[_AA],_L:'已停更，仓库已删除','stale':_A,_M:'',_N:'',_T:_A,_U:'General → Allow LAN 打开（项目已停更，能用但没人维护）',_X:_a,_Q:['左侧「General（常规）」页','打开「Allow LAN」开关','同页看「Mixed Port」，默认 7890（这里要填一样的）','⚠ 项目已停更、GitHub 仓库已删除，只能靠旧文档 + 界面，建议换 Clash Verge Rev'],_O:[_S,_V,_g],_R:{_H:'#D97706',_I:_J,_Y:'CW'}},{_C:'nekoray',_E:'Nekoray / NekoBox',_G:_K,_F:'2080',_W:['2081'],_L:'已停止维护','stale':_A,_M:'https://matsuridayo.github.io/',_N:'https://github.com/MatsuriDayo/nekoray',_T:_A,_U:'程序(Program) → 允许其他设备连接',_X:'issue',_Q:[_Al,'该项打开后自动监听 0.0.0.0:2080（mixed 端口，SOCKS5/HTTP 同口）','端口若不同：首选项 → 基本设置 →「mixed 监听端口」看实际值','⚠ 这个开关在「程序」菜单里，不在「设置」里，很多人找不到'],_O:[_S,_V],_R:{_H:'#DB2777',_I:_J,_Y:'NK'}},{_C:'throne',_E:'Throne',_G:_K,_F:'2080',_L:'Nekoray 的续作（2025-07 改名）；sing-box 内核，混合端口 2080，节点自备',_M:'https://throneproj.github.io/',_N:'https://github.com/throneproj/Throne',_T:_A,_U:'程序(Program) → 允许其他设备连接，再重启正在运行的配置档',_X:_a,_Q:[_Al,'再重启正在运行的配置档（官方原文：restart the running profile）','状态栏显示 Mixed: 192.168.x.x:2080，NAS 就填这个地址和端口','Windows 防火墙弹窗时放行 ThroneCore（或「允许应用通过防火墙」里手动加）','其他设备设 SOCKS5 或 HTTP 代理，填上面的局域网地址 + 2080','混合端口默认 2080；可在 设置 → 基本设置 → 连接 → 本地代理 改监听地址/端口'],_O:[_S,_V],_R:{_H:_AX,_I:_J,_Y:'TH'}},{_C:'singbox',_E:'sing-box',_G:_K,_F:'2080',_W:[_A0,_z],_L:'视配置而定',_M:'https://sing-box.sagernet.org/',_N:'https://github.com/SagerNet/sing-box',_T:_A,_U:'配置里 inbound 的 listen 写成 0.0.0.0（不是 127.0.0.1）',_X:_a,_Q:['sing-box 是内核，没有图形开关，只能改配置文件','找到 inbound 段，把 "listen": "127.0.0.1" 改成 "listen": "0.0.0.0"','同一段的 "port" 就是这里要填的端口（示例 2080，以你配置为准）','改完重启 sing-box 服务','⚠ 若用图形客户端（如 sing-box for Android/SFA）请在该客户端的设置里开「允许局域网」'],_O:[_S,_V,_g],_R:{_H:'#4F46E5',_I:_J,_Y:'SB'}},{_C:_Am,_E:'mihomo（原 Clash.Meta）',_G:_K,_F:_z,_W:[_AA,'7892'],_L:'Clash.Meta 已改名 mihomo，同一内核不是两个软件；mixed 端口 7890',_M:'https://wiki.metacubex.one/',_N:'https://github.com/MetaCubeX/mihomo',_T:_A,_U:"配置写 allow-lan: true + bind-address: '*'",_X:_a,_Q:['Clash.Meta 现在叫 mihomo，配置写法完全没变，旧教程照用',"配置文件里加两行：allow-lan: true 和 bind-address: '*'",'⚠ 只写 allow-lan 不写 bind-address 时，部分版本仍只监听 127.0.0.1，两行都要有','同一份配置里看 mixed-port（默认 7890）；只开 socks 就是 socks-port，只开 http 是 port','改完重启 mihomo 进程/服务','验证：启动日志出现 Mixed(http+socks) proxy listening at: [::]:7890 才算对；显示 127.0.0.1 就是只本机','⚠ 别把 external-controller（9090）当代理端口，那是 Web 面板 API'],_O:[_S,_V,_g],_R:{_H:'#0F766E',_I:_J,_Y:'MH'}},{_C:'xray',_E:'Xray',_G:_K,_F:_AY,_W:['10809',_A0],_L:'Xray-core 内核；10808 socks / 10809 http',_M:'https://xtls.github.io/',_N:'https://github.com/XTLS/Xray-core',_T:_A,_U:'inbound 的 listen 写 0.0.0.0（官方默认就是）',_X:_a,_Q:['Xray-core 是内核，没有界面，只能改 config.json','找 inbounds 里你要用的那段，确认 "listen": "0.0.0.0"（官方默认值就是 0.0.0.0）','⚠ 写成 127.0.0.1 就只有本机能连；这是最常见的连不上原因','同一段的 "port" 是要填的端口：v2rayN 习惯 socks 10808、http 10809','协议看 "protocol": "socks" 或 "http"；socks 那段要有 "auth": "noauth" 才免密','改完重启 xray 进程','⚠ 若你用的外壳是 v2rayN / OneXray，别直接改它的 config.json（会被覆盖），去外壳设置里开「允许来自局域网」'],_O:[_S,_V],_R:{_H:'#1D4ED8',_I:_J,_Y:'XR'}},{_C:_An,_E:'Hysteria2',_G:_K,_F:_A0,_W:['8080'],_L:'Hysteria 项目的最新版（v2，原 v1 已移除）；QUIC 协议，socks5 1080 / http 8080',_M:'https://hysteria.network/',_N:'https://github.com/apernet/hysteria',_T:_A,_U:'客户端 socks5.listen 改 0.0.0.0:1080',_X:_a,_Q:['客户端配置里 socks5 段的 listen 默认是 127.0.0.1:1080，只有本机能连','改成 0.0.0.0:1080','2.4.1 起支持同端口同时跑 socks5 和 http：把 http 段的 listen 也写成 0.0.0.0:1080','想分开就把 http.listen 写成 0.0.0.0:8080','要认证：在 socks5 / http 段里加 username 和 password','⚠ 别和 TUN 模式的 tcpTProxy / udpTProxy 搞混，那些不是给别的机器连的代理端口'],_O:[_S,_V],_R:{_H:'#9F1239',_I:_J,_Y:'H2'}},{_C:'naive',_E:'NaiveProxy',_G:_K,_F:_A0,_W:[],_L:'默认就监听 0.0.0.0；不支持密码认证',_M:_Ao,_N:_Ao,_T:_A,_U:'listen 默认已是 socks://0.0.0.0:1080，可直接用',_X:_a,_Q:['配置文件 config.json 里的 listen 同时决定「协议」和「监听地址」','官方默认值就是 "socks://0.0.0.0:1080" —— 已经是全网卡监听，不用改就能用','想用 HTTP 代理就写 "http://0.0.0.0:1080"（协议和端口都在 listen 里定，同一端口只能二选一）','⚠ 写成 127.0.0.1 就只有本机能连，NAS 连不进来','改完重启 naive 进程','⚠ naive 的 socks 入口不支持用户名密码认证，别指望在这里填账号'],_O:[_S,_V],_R:{_H:'#C2410C',_I:_J,_Y:'NV'}},{_C:'mieru',_E:'Mieru',_G:_K,_F:_A0,_W:['8080'],_L:'socks5 1080 / http 8080；LAN 开关默认关',_M:_Ap,_N:_Ap,_T:_A,_U:'socks5ListenLAN 默认 false，必须改成 true',_X:_a,_Q:['mieru 的局域网开关默认是关的（false），不手动开就连不上','客户端配置里把 "socks5ListenLAN": false 改成 true（socks5 端口默认 1080）','要 HTTP 代理：设 "httpProxyPort": 8080，并把 "httpProxyListenLAN" 也改成 true','改完必须依次执行：mieru apply config client_config.json，然后 mieru stop，再 mieru start','⚠ 只改 json 文件不执行 apply 是不生效的','用 mieru describe config 确认改动真的写进去了','⚠ 这个软件的 LAN 开关是独立布尔项，不写在监听地址里，最容易漏'],_O:[_S,_V],_R:{_H:'#7E22CE',_I:_J,_Y:'MI'}},{_C:_Aq,_E:'ShadowQuic',_G:_K,_F:'1089',_W:[_A0,'8080'],_L:'0-RTT QUIC；inbound 示例 1089',_M:'https://spongebob888.github.io/shadowquic/',_N:'https://github.com/spongebob888/shadowquic',_T:_A,_U:'inbound.bind-addr 写 0.0.0.0:1089',_X:_a,_Q:['客户端配置在 inbound 段，type: socks','bind-addr 官方示例是 "127.0.0.1:1089"（只本机），改成 "0.0.0.0:1089"','1089 只是示例端口，可换成你习惯的（1080 / 8080 都行）','⚠ outbound 段才是指向服务器的部分，改错方向就完全不通','要认证：inbound 下加 users 列表（username / password）','⚠ 名字和 Shadowsocks 很像但不是同一个软件，别选混'],_O:[_S],_R:{_H:'#155E75',_I:_J,_Y:'SQ'}},{_C:'bettbox',_E:'Bettbox',_G:_K,_F:_z,_W:[_AA,_AM],_L:'Mihomo 内核；从 FlClash 早期版重构',_M:_Ar,_N:_Ar,_T:_A,_U:'设置 → 打开「Allow LAN access」（允许局域网访问）',_X:_a,_Q:['打开 Bettbox → 「设置」→ 找到「Allow LAN access」并打开','同一处看「混合端口 / Mixed Port」，默认 7890（这里要填一样的）','⚠ Bettbox 默认只监听 127.0.0.1:7890，开关不开就只能本机用','开关打开后重启一次代理，让内核重新绑定到 0.0.0.0','确认方法：在终端执行 ss -tlnp | grep 7890，看到 *:7890 才对；显示 127.0.0.1:7890 就是没生效','也可以在配置 YAML 里直接写 allow-lan: true 和 bind-address: "0.0.0.0"（等价于界面开关）',_As,'最后在 Windows 防火墙放行 Bettbox（专用+公用都勾上）'],_O:[_S,_V,_g],_R:{_H:'#14B8A6',_I:_J,_Y:'BB'}},{_C:'zephyr',_E:'Zephyr',_G:_K,_F:_z,_W:[_AA,_AM],_L:'Mihomo 内核；Tauri + Rust 写的 GUI',_M:_At,_N:_At,_T:_A,_U:"界面没这开关，得在配置里写 allow-lan: true + bind-address: '*'",_X:'issue',_Q:['Zephyr 是 mihomo(Clash Meta) 内核的图形客户端，局域网共享本质上就是 mihomo 的 allow-lan','⚠ 但 Zephyr 界面里没有这个开关（功能清单里只有「端口配置」弹窗，只管端口不管 allow-lan）','所以：打开 Zephyr → 配置(Profiles) → 编辑当前正在用的那份 YAML',"在最外层（和 mixed-port 同一层）加两行：allow-lan: true 和 bind-address: '*'",'⚠ 只写 allow-lan 不写 bind-address，部分版本仍只监听 127.0.0.1，两行都要有','端口看同一份配置里的 mixed-port，默认 7890（这里要填一样的）','保存后回 Zephyr 重启内核；它会先跑 mihomo -t 预校验，配置写错会直接拒绝启动，不会默默失败','验证：终端执行 ss -tlnp | grep 7890，看到 *:7890 才对；显示 127.0.0.1:7890 就是没生效','⚠ 别把 external-controller（9090）当代理端口，那是 Web 面板 API，不是给浏览器用的',_As],_O:[_S,_V,_g],_R:{_H:'#4338CA',_I:_J,_Y:'ZP'}},{_C:'oblivion',_E:'Oblivion',_G:_K,_F:'8086',_W:['8087'],_L:'Cloudflare WARP 客户端；sing-box 做 TUN',_M:_Au,_N:_Au,_T:_A,_U:'设置 → 打开「Share (LAN)」；并把代理模式设为「无 / none」',_X:_a,_Q:['Oblivion 是 Cloudflare WARP 的桌面客户端（用 sing-box 做 TUN），本身带一个本地 socks5 代理','⚠ 关键前提：把「代理模式 / Proxy Mode」设成「无 / none」','  设成 System Proxy 时它只改系统设置，不保证对外监听；设成 none 它才会老老实实开一个本地代理端口','然后到设置里打开「Share (LAN)」（允许局域网访问）','端口默认 8086（这里就填 8086）；可在设置里自定义，自定义后两边要一致','⚠ 这个开关有历史 bug：早期 v0.4.5~v0.4.7 勾了仍只绑 127.0.0.1（官方 issue #142）','  若你勾了还是连不上，按官方回复的做法：先「恢复默认设置 / Reset」，再重新打开 Share (LAN)','验证：Windows 上执行 netstat -an | findstr 8086，看到 0.0.0.0:8086 才对；显示 127.0.0.1:8086 就是没生效','最后在 Windows 防火墙放行 Oblivion（专用+公用都勾上）','⚠ 别指望它给 HTTP 代理：它开的是 socks5，本程序协议选 SOCKS5 即可'],_O:[_S],_R:{_H:'#1E40AF',_I:_J,_Y:'OB'}},{_C:_AZ,_E:'gluetun (OpenVPN)',_G:_V,_F:'8888',_W:['8388'],_L:'Docker 容器；把 OpenVPN/WireGuard 包成带 HTTP 代理的出口',_M:'https://github.com/qdm12/gluetun-wiki',_N:'https://github.com/qmcgaw/docker',_T:_A,_U:'加 -e HTTPPROXY=on 并发布 8888 端口，即可给局域网用',_X:_a,_Q:['先认清：OpenVPN 官方客户端（openvpn-gui / OpenVPN Connect）是纯隧道，不开代理端口，NAS 用不了','要给 NAS/局域网用，正确做法是用 gluetun 容器把 OpenVPN 包一层，它自带 HTTP 代理','docker-compose.yml 里最关键两行：environment 加 HTTPPROXY=on，ports 加 "8888:8888/tcp"','再按你的机场/服务商填 OPENVPN_USER / OPENVPN_PASSWORD（或 VPN_TYPE=wireguard + 私钥）','⚠ 容器必须加 cap_add: - NET_ADMIN，否则 VPN 起不来','客户端（本程序）填 Docker 宿主机 IP:8888 —— 即 NAS 的局域网 IP:8888','要账号密码就加 HTTPPROXY_USER / HTTPPROXY_PASSWORD 两个环境变量','⚠ Chrome/浏览器不支持带认证的代理弹窗，需要认证时用 curl 或支持认证的客户端先验','验证：在别的机器执行 curl -x http://NAS的IP:8888 https://ipinfo.io/ip，出口 IP 应是 VPN 的','它也支持返回 SOCKS5：加 SHADOWSOCKS=on 并发布 8388/tcp 和 8388/udp','⚠ gluetun 的 8000 端口是控制 API，不是代理端口，别填错'],_O:[_V,_g,_S],_R:{_H:'#0E7490',_I:_J,_Y:'GT'}},{_C:'ss',_E:'Shadowsocks',_G:_S,_F:_A0,_W:['1081'],_L:'经典 socks5',_M:'https://shadowsocks.org/',_N:'https://github.com/shadowsocks/shadowsocks-windows',_T:_A,_U:'托盘右键 → 勾选「允许其他设备连接」',_X:'unverified',_Q:['右键任务栏托盘的 Shadowsocks 小飞机图标','勾选「允许其他设备连接」（部分版本在「服务器」菜单下面）','端口在「服务器 → 编辑服务器」里看「本地端口」，默认 1080','⚠ 官方 README/Wiki 里没写这个菜单项，我未能从官方文档核实到，若你的版本没有这项请告诉我'],_O:[_S],_R:{_H:'#334155',_I:_J,_Y:'SS'}},{_C:'v2raya',_E:'v2rayA',_G:_V,_F:'20171',_W:['20172','20170'],_L:'Web 面板 + http 代理；也可装在本 NAS 上给容器用',_M:'https://v2raya.org/',_N:'https://github.com/v2rayA/v2rayA',_T:_A,_U:'设置 → 地址与端口：20171(HTTP) / 20170(SOCKS)',_X:_a,_Q:['先分清两种情况：①v2rayA 装在别的电脑上 → 填那台电脑的 IP；②v2rayA 装在本 NAS 的 Docker 里 → 填本机地址','浏览器打开 http://电脑IP:2017 进 v2rayA 面板（这是管理页面，不是代理端口）','设置 → 「地址与端口」→ 找到「端口分享 / 入站端口」区域','确认这几个入站端口已启用：20170 SOCKS、20171 HTTP、20172 带分流HTTP','要让局域网设备连，监听地址需为 0.0.0.0（Docker 部署用 V2RAYA_ADDRESS=0.0.0.0:2017）','⚠ 若 v2rayA 就在本 NAS 上、要给别的容器用：容器里填 127.0.0.1 会指向容器自己，连不上','  正确写法是填 NAS 的局域网 IP（如 192.168.x.x:20171），或走 docker 网关 172.17.0.1:20171','  更省事的做法：把 v2rayA 容器和业务容器放进同一个自定义网络，直接填容器名:20171','⚠ 不要填 2017：那是 Web 面板，连上去只会打开网页，不是代理'],_O:[_V,_g],_R:{_H:'#059669',_I:_J,_Y:'vA'}},{_C:_u,_E:'不走代理（直连）',_G:'',_F:'',_W:[],_L:'清除 docker 代理',_M:'',_N:'',_T:_A,_U:'',_O:[],_R:{_H:'#94A3B8',_I:_J,_Y:'—'}}]
+_NODE_META={_AW:('builtin','内置免费 WARP + Psiphon 配置，不用买节点；还会自动测速选最快节点'),'oblivion':('builtin','基于 Cloudflare WARP，自带免费网络，不用买节点'),_AZ:('vpn','容器免费，但需要你自己的 OpenVPN/WireGuard 账号（通常付费）')}
+for _p in PROXY_PRESETS:_mode,_hint=_NODE_META.get(_p[_C],('self',_Av));_p['nodeMode']=_mode;_p['nodeHint']=_hint
+_NO_UI={'singbox',_Am,'xray',_An,'naive','mieru',_Aq,_AZ}
 for _p in PROXY_PRESETS:_p['noUI']=_p[_C]in _NO_UI
-BRAND_POOL=[{_H:_AY,_I:_J},{_H:'#2563EB',_I:_J},{_H:'#0891B2',_I:_J},{_H:'#059669',_I:_J},{_H:'#65A30D',_I:_J},{_H:'#D97706',_I:_J},{_H:'#EA580C',_I:_J},{_H:'#DC2626',_I:_J},{_H:'#DB2777',_I:_J},{_H:'#9333EA',_I:_J},{_H:'#4F46E5',_I:_J},{_H:'#475569',_I:_J}]
+BRAND_POOL=[{_H:_AX,_I:_J},{_H:'#2563EB',_I:_J},{_H:'#0891B2',_I:_J},{_H:'#059669',_I:_J},{_H:'#65A30D',_I:_J},{_H:'#D97706',_I:_J},{_H:'#EA580C',_I:_J},{_H:'#DC2626',_I:_J},{_H:'#DB2777',_I:_J},{_H:'#9333EA',_I:_J},{_H:'#4F46E5',_I:_J},{_H:'#475569',_I:_J}]
 def make_brand(name):
 	'给软件名生成稳定徽标：取首字母缩写 + 稳定配色';A=(name or'?').strip();B=re.split('[\\s\\-_\\.]+',A)
 	if len(B)>=2 and B[1]:D=(B[0][:1]+B[1][:1]).upper()
@@ -605,7 +604,7 @@ def all_proxies(cfg):
 	for H in PROXY_PRESETS:
 		if H[_C]==_u:C.append(dict(H))
 	for B in C:
-		B.setdefault('nodeMode','self');B.setdefault('nodeHint',_Aw)
+		B.setdefault('nodeMode','self');B.setdefault('nodeHint',_Av)
 		if B[_C]==_u:continue
 		for F in ALLOWED_LOGO_EXT:
 			D=LOGO_DIR/(_AF%(B[_C],F))
@@ -715,7 +714,7 @@ def api_proxy_testall():
 	if not isinstance(I,list)or not I:return jsonify({_D:_B,_P:'缺少 ids（要测哪几个软件）'}),200
 	J=H.get('overrides')or{}
 	if not isinstance(J,dict):J={}
-	M=load_cfg();T=M.get(_Z)or{};U={A[_C]:A for A in all_proxies(M)if A.get(_C)!=_u};V=[_Ax,_Ay]
+	M=load_cfg();T=M.get(_Z)or{};U={A[_C]:A for A in all_proxies(M)if A.get(_C)!=_u};V=[_Aw,_Ax]
 	def W(p,timeout=1.5):
 		A=G.socket(G.AF_INET,G.SOCK_STREAM);A.settimeout(timeout);C=time.time()
 		try:A.connect((B,int(p)));return _A,int((time.time()-C)*1000)
@@ -724,11 +723,11 @@ def api_proxy_testall():
 			try:A.close()
 			except Exception:0
 	def X(port,scheme,user,pwd):
-		C=port;C=int(C);F=user+(_d+pwd if pwd else'')+'@'if user else'';E=(scheme or'').startswith(_Ab);G=_Az if E else'--proxy';H=_A_%(_K if E else _V,F,B,C);A=''
+		C=port;C=int(C);F=user+(_d+pwd if pwd else'')+'@'if user else'';E=(scheme or'').startswith(_Aa);G=_Ay if E else'--proxy';H=_Az%(_K if E else _V,F,B,C);A=''
 		for I in V:
 			J=time.time()
 			try:
-				K=subprocess.run(['curl','-s','-o',_B0,'-m','10','-w',_B1,G,H,I],capture_output=_A,timeout=18);D=K.stdout.decode(_q,_A4).strip();L=int((time.time()-J)*1000)
+				K=subprocess.run(['curl','-s','-o',_A_,'-m','10','-w',_B0,G,H,I],capture_output=_A,timeout=18);D=K.stdout.decode(_q,_A4).strip();L=int((time.time()-J)*1000)
 				if D in('200','401','403','404'):return _A,D,L,''
 				A='HTTP %s'%(D or'无响应')
 			except subprocess.TimeoutExpired:A='超时'
@@ -740,7 +739,7 @@ def api_proxy_testall():
 		if not C:continue
 		E=str(J.get(D)or C.get(_F)or'').strip()
 		if not E.isdigit():F.append({_C:D,_E:C.get(_E),_F:E,_t:'noport',_D:_B,_A7:'没填端口'});continue
-		Y=T.get(_o)or{};K=Y.get(D)or{};N=(K.get(_f)or'').strip();Z=K.get(_c)or K.get('pass')or'';O,a=W(E);A={_C:D,_E:C.get(_E),_F:E,_G:C.get(_G)or'',_Ac:O,'tcpMs':a,_D:_B,_A9:'','ms':_b,_A7:''}
+		Y=T.get(_o)or{};K=Y.get(D)or{};N=(K.get(_f)or'').strip();Z=K.get(_c)or K.get('pass')or'';O,a=W(E);A={_C:D,_E:C.get(_E),_F:E,_G:C.get(_G)or'',_Ab:O,'tcpMs':a,_D:_B,_A9:'','ms':_b,_A7:''}
 		if not O:A[_t]='closed';A[_A7]='端口不通：软件没开「允许局域网连接」，或没在运行'
 		else:
 			P,Q,R,b=X(E,C.get(_G),N,Z);A[_D]=P
@@ -764,7 +763,7 @@ def api_proxy_probe():
 	K=(C.get(_G)or _K).strip().lower();D=(C.get(_f)or'').strip();E=C.get(_c)or''
 	if E in('','（密码见连接设置）'):E=''
 	if not D:X=load_cfg().get(_Z)or{};Y=X.get(_o)or{};L=Y.get(C.get(_C)or'')or{};D=(L.get(_f)or'').strip();E=E or L.get(_c)or L.get('pass')or''
-	Z=[_Ax,_Ay]
+	Z=[_Aw,_Ax]
 	def a(p):
 		A=socket.socket(socket.AF_INET,socket.SOCK_STREAM);A.settimeout(1.5);C=time.time()
 		try:A.connect((B,p));return _A,int((time.time()-C)*1000)
@@ -775,11 +774,11 @@ def api_proxy_probe():
 	def b(p):
 		'真发一次代理请求。返回 (ok, code, url, ms, err)';F=''
 		if D:F=D+(_d+E if E else'')+'@'
-		H=_Az if K.startswith(_Ab)else'--proxy';I=_A_%(_K if K.startswith(_Ab)else _V,F,B,p);A=''
+		H=_Ay if K.startswith(_Aa)else'--proxy';I=_Az%(_K if K.startswith(_Aa)else _V,F,B,p);A=''
 		for G in Z:
 			J=time.time()
 			try:
-				L=subprocess.run(['curl','-s','-o',_B0,'-m','12','-w',_B1,H,I,G],capture_output=_A,timeout=20);C=L.stdout.decode(_q,_A4).strip();M=int((time.time()-J)*1000)
+				L=subprocess.run(['curl','-s','-o',_A_,'-m','12','-w',_B0,H,I,G],capture_output=_A,timeout=20);C=L.stdout.decode(_q,_A4).strip();M=int((time.time()-J)*1000)
 				if C in('200','401','403','404'):return _A,C,G,M,''
 				A='HTTP %s'%(C or'无响应')
 			except subprocess.TimeoutExpired:A='超时'
@@ -787,7 +786,7 @@ def api_proxy_probe():
 		return _B,'','',_b,A
 	F=[]
 	for H in G:
-		R,c=a(H);A={_F:H,_Ac:R,'ms':c,P:_B,_A9:'',V:'','err':''}
+		R,c=a(H);A={_F:H,_Ab:R,'ms':c,P:_B,_A9:'',V:'','err':''}
 		if R:
 			S,M,d,e,T=b(H);A[P]=S;A[_A9]=M;A[V]=d;A[W]=e
 			if not S:
@@ -795,7 +794,7 @@ def api_proxy_probe():
 				if'000'in str(T)or'407'in str(M)or not M:A[_A7]='需要认证'if not D else'认证信息可能不对，或该端口不是 SOCKS 代理'
 		else:A[_A7]='端口不通：软件未开「允许局域网连接」，或只绑了 127.0.0.1'
 		F.append(A)
-	N=[A[_F]for A in F if A[P]];U=[A[_F]for A in F if A[_Ac]]
+	N=[A[_F]for A in F if A[P]];U=[A[_F]for A in F if A[_Ab]]
 	if N:O='可以用：端口 %s 已确认能拉镜像（HTTP %s，%dms）'%(','.join(map(str,N)),F[0].get(_A9)or'200',F[0].get(W)or 0)
 	elif U:O='端口通但不是可用代理（可能需要认证或协议不匹配）'
 	else:O='端口不通：请在代理软件里打开「允许局域网连接」'

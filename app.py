@@ -121,9 +121,9 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from flask import Flask,request,jsonify,send_from_directory
 BASE=Path(__file__).parent
-APP_VERSION='1.10'
+APP_VERSION='1.11'
 VERSION_DATE='2026-12-13'
-VERSION_NOTES='\n'.join(['探测功能会优先用你手动核对保存的端口，核对过的部分不用再靠预设端口碰运气','探测按钮改为「探测本设备已开放的软件」，结果用「本设备」标注 IP，讲清探不到的四个前提','karing 补上网络共享端口 4067/4066，探测候选放宽到 6 个','记住上次保存的代理选择，重启 NAS 后不再回到默认','「当前用哪一个」新增「清除 NAS 代理」选项，选中后给出清除命令可直接复制','修复版本号不显示、容器 IP 误填进 NAS 连接框的问题','打开页面自动检测新版本，发现新版弹提示、版本徽标变绿加 ↑','代理端口提示改为讲「+2」规则：手动改过本机端口记得同步改代理端口，否则不生效','NAS Docker 已开全局代理时默认走直连（命令不带多余前缀）；三个网络选项加悬停说明','内置 25 张代理软件图标，容器部署开箱就有全套 logo；换图标改为双击防误触','识别 NAS Docker 全局代理：已开时升级命令不带多余代理前缀，并给出提醒','项目列表新增「端口」列，蓝色玻璃按钮，点一下直接打开项目页面','行内新增「启动 / 停止」，一键启停单个项目（未部署的不显示）','表头「项目」「端口」可点击排序，再点一次切升降序','界面文案精简，说明收进鼠标悬停提示，不占版面','升级命令默认走代理（直连拉不动），可切「代理优先 / 只直连」'])
+VERSION_NOTES='\n'.join(['项目搜索支持端口号；列表新增「体积」列可按镜像大小排序，先升小的还是大的自己定','勾选所有有新版本后自动滚到复制命令处','勾选所有「有新版本」后自动跳到升级页并滚到复制命令处','探测功能会优先用你手动核对保存的端口，核对过的部分不用再靠预设端口碰运气','探测按钮改为「探测本设备已开放的软件」，结果用「本设备」标注 IP，讲清探不到的四个前提','karing 补上网络共享端口 4067/4066，探测候选放宽到 6 个','记住上次保存的代理选择，重启 NAS 后不再回到默认','「当前用哪一个」新增「清除 NAS 代理」选项，选中后给出清除命令可直接复制','修复版本号不显示、容器 IP 误填进 NAS 连接框的问题','打开页面自动检测新版本，发现新版弹提示、版本徽标变绿加 ↑','代理端口提示改为讲「+2」规则：手动改过本机端口记得同步改代理端口，否则不生效','NAS Docker 已开全局代理时默认走直连（命令不带多余前缀）；三个网络选项加悬停说明','内置 25 张代理软件图标，容器部署开箱就有全套 logo；换图标改为双击防误触','识别 NAS Docker 全局代理：已开时升级命令不带多余代理前缀，并给出提醒','项目列表新增「端口」列，蓝色玻璃按钮，点一下直接打开项目页面','行内新增「启动 / 停止」，一键启停单个项目（未部署的不显示）','表头「项目」「端口」可点击排序，再点一次切升降序','界面文案精简，说明收进鼠标悬停提示，不占版面','升级命令默认走代理（直连拉不动），可切「代理优先 / 只直连」'])
 REPO_URL='https://github.com/rachavip/DockerBuddy'
 UPDATE_URLS=['https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION','https://mirror.ghproxy.com/https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION','https://gh-proxy.com/https://raw.githubusercontent.com/rachavip/DockerBuddy/main/VERSION']
 DATA_DIR=Path(os.environ.get('DATA_DIR')or str(BASE))
@@ -254,21 +254,28 @@ def parse_published_ports(text):
 			if D not in B:B.append(D)
 	B.sort();return B
 def scan_all(cfg):
-	'完整扫描：目录 → compose → 容器状态';N='running';C=make_runner(cfg)
+	'完整扫描：目录 → compose → 容器状态';P='running';C=make_runner(cfg)
 	try:
-		O=cfg.get(_n)or DEFAULT_DOCKER_ROOT;P=detect_compose_files(C,O);Q=detect_container_states(C);G={};H={}
-		for B in Q:
-			D=B[_r]
-			if not D:continue
-			I=G.get(D);J={N:0,'restarting':1,'created':2,'exited':3,'paused':4}
-			if I is _b or J.get(B[_t],9)<J.get(I,9):G[D]=B[_t]
-			if B[_t]==N and B.get(_s):
-				K=H.setdefault(D,[])
-				for L in B[_s]:
-					if L not in K:K.append(L)
-		M=[]
-		for A in P:E=read_compose_meta(C,A[_r]+_x+A[_AC]);F=E[_AI];R=G.get(A[_r],'absent');S=sorted(H.get(A[_r],[]));M.append({_E:A[_E],_y:A[_r]+_x+A[_AC],_r:A[_r],_AC:A[_AC],'img':F[0]if F else'','imgCount':len(F),_AI:F,_A5:E[_A5],_AJ:E[_AJ],_s:S,'declaredPorts':E.get(_s,[]),_t:R,_l:'unknown',_m:''})
-		return M
+		Q=cfg.get(_n)or DEFAULT_DOCKER_ROOT;R=detect_compose_files(C,Q);S=detect_container_states(C);G={};I={}
+		for B in S:
+			E=B[_r]
+			if not E:continue
+			J=G.get(E);K={P:0,'restarting':1,'created':2,'exited':3,'paused':4}
+			if J is _b or K.get(B[_t],9)<K.get(J,9):G[E]=B[_t]
+			if B[_t]==P and B.get(_s):
+				L=I.setdefault(E,[])
+				for M in B[_s]:
+					if M not in L:L.append(M)
+		N=[]
+		for A in R:
+			F=read_compose_meta(C,A[_r]+_x+A[_AC]);D=F[_AI];T=G.get(A[_r],'absent');U=sorted(I.get(A[_r],[]));O=0
+			for V in D:
+				try:
+					W,X,X=C.run("docker image inspect --format '{{.Size}}' %s 2>/dev/null"%shell_quote(V),timeout=15);H=(W or'').strip().splitlines()
+					if H and H[0].strip().isdigit():O+=int(H[0].strip())
+				except Exception:0
+			N.append({_E:A[_E],_y:A[_r]+_x+A[_AC],_r:A[_r],_AC:A[_AC],'img':D[0]if D else'','imgCount':len(D),_AI:D,_A5:F[_A5],_AJ:F[_AJ],_s:U,'declaredPorts':F.get(_s,[]),'size':O,_t:T,_l:'unknown',_m:''})
+		return N
 	finally:C.close()
 def read_docker_proxy(nas):
 	'从 docker info 读出守护进程当前代理，返回 (proxy_url, no_proxy)。\n\n    docker info 里 URL 常被脱敏成 xxxxx:xxxxx，所以优先读 systemd drop-in 原文。\n    ';I='no proxy';C,D='',''
